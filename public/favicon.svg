@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Aura Weather">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1C2640" />
+      <stop offset="52%" stop-color="#172036" />
+      <stop offset="100%" stop-color="#0E1526" />
+    </linearGradient>
+    <radialGradient id="orb" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#3B4F78" />
+      <stop offset="55%" stop-color="#1B2642" />
+      <stop offset="100%" stop-color="#0E1528" />
+    </radialGradient>
+    <linearGradient id="ring" x1="80" y1="80" x2="432" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E2ECFF" stop-opacity="0.9" />
+      <stop offset="45%" stop-color="#8AAAE5" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#F5C77E" stop-opacity="0.55" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)" />
+  <circle cx="104" cy="96" r="5" fill="#E2ECFF" fill-opacity="0.5" />
+  <circle cx="404" cy="76" r="4" fill="#E2ECFF" fill-opacity="0.4" />
+  <circle cx="420" cy="392" r="5" fill="#E2ECFF" fill-opacity="0.35" />
+  <circle cx="256" cy="256" r="176" fill="url(#orb)" stroke="url(#ring)" stroke-width="14" />
+  <circle cx="256" cy="256" r="92" fill="#0B1120" stroke="#7AA2E3" stroke-opacity="0.4" stroke-width="8" />
+  <circle cx="222" cy="222" r="26" fill="#DCE9FF" fill-opacity="0.85" />
+  <circle cx="390" cy="132" r="16" fill="#F6D58E" />
+</svg>

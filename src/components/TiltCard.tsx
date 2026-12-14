@@ -1,24 +1,24 @@
-import React, { useRef } from 'react';
+import React, { useRef } from 'react'
 import {
   motion,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useSpring,
-} from 'motion/react';
+} from 'motion/react'
 
 interface TiltCardProps {
-  children: React.ReactNode;
-  className?: string;
-  maxTiltDeg?: number;
-  entranceDelay?: number;
-  scaleOnHover?: number;
-  as?: 'div' | 'section';
-  'aria-labelledby'?: string;
-  'data-testid'?: string;
+  children: React.ReactNode
+  className?: string
+  maxTiltDeg?: number
+  entranceDelay?: number
+  scaleOnHover?: number
+  as?: 'div' | 'section'
+  'aria-labelledby'?: string
+  'data-testid'?: string
 }
 
-const SPRING_CONFIG = { stiffness: 320, damping: 24, mass: 0.6 };
+const SPRING_CONFIG = { stiffness: 320, damping: 24, mass: 0.6 }
 
 export function TiltCard({
   children,
@@ -30,49 +30,49 @@ export function TiltCard({
   'aria-labelledby': ariaLabelledBy,
   'data-testid': dataTestId,
 }: TiltCardProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null)
+  const prefersReducedMotion = useReducedMotion()
 
-  const rawRotateX = useMotionValue(0);
-  const rawRotateY = useMotionValue(0);
-  const rawScale = useMotionValue(1);
-  const glowX = useMotionValue(50);
-  const glowY = useMotionValue(50);
-  const glowOpacity = useMotionValue(0);
+  const rawRotateX = useMotionValue(0)
+  const rawRotateY = useMotionValue(0)
+  const rawScale = useMotionValue(1)
+  const glowX = useMotionValue(50)
+  const glowY = useMotionValue(50)
+  const glowOpacity = useMotionValue(0)
 
-  const rotateX = useSpring(rawRotateX, SPRING_CONFIG);
-  const rotateY = useSpring(rawRotateY, SPRING_CONFIG);
-  const scale = useSpring(rawScale, SPRING_CONFIG);
-  const smoothGlowOpacity = useSpring(glowOpacity, { stiffness: 260, damping: 28 });
+  const rotateX = useSpring(rawRotateX, SPRING_CONFIG)
+  const rotateY = useSpring(rawRotateY, SPRING_CONFIG)
+  const scale = useSpring(rawScale, SPRING_CONFIG)
+  const smoothGlowOpacity = useSpring(glowOpacity, { stiffness: 260, damping: 28 })
 
-  const sheenBackground = useMotionTemplate`radial-gradient(240px circle at ${glowX}% ${glowY}%, rgba(186, 230, 253, 0.14), transparent 70%)`;
+  const sheenBackground = useMotionTemplate`radial-gradient(240px circle at ${glowX}% ${glowY}%, rgba(186, 230, 253, 0.14), transparent 70%)`
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || e.pointerType === 'touch') return;
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+    if (prefersReducedMotion || e.pointerType === 'touch') return
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
 
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
+    const px = (e.clientX - rect.left) / rect.width
+    const py = (e.clientY - rect.top) / rect.height
 
-    rawRotateY.set((px - 0.5) * 2 * maxTiltDeg);
-    rawRotateX.set((0.5 - py) * 2 * maxTiltDeg);
-    rawScale.set(scaleOnHover);
-    glowX.set(px * 100);
-    glowY.set(py * 100);
-    glowOpacity.set(1);
-  };
+    rawRotateY.set((px - 0.5) * 2 * maxTiltDeg)
+    rawRotateX.set((0.5 - py) * 2 * maxTiltDeg)
+    rawScale.set(scaleOnHover)
+    glowX.set(px * 100)
+    glowY.set(py * 100)
+    glowOpacity.set(1)
+  }
 
   const handlePointerLeave = () => {
-    rawRotateX.set(0);
-    rawRotateY.set(0);
-    rawScale.set(1);
-    glowOpacity.set(0);
-  };
+    rawRotateX.set(0)
+    rawRotateY.set(0)
+    rawScale.set(1)
+    glowOpacity.set(0)
+  }
 
-  const Component = as === 'section' ? motion.section : motion.div;
+  const Component = as === 'section' ? motion.section : motion.div
 
   return (
     <Component
@@ -114,5 +114,5 @@ export function TiltCard({
       )}
       {children}
     </Component>
-  );
+  )
 }

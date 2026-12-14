@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { Maximize2, Pause, Play, X } from 'lucide-react';
-import type { CityWeather, RadarLayer } from '../types/weather';
+import React, { useEffect, useState } from 'react'
+import { Maximize2, Pause, Play, X } from 'lucide-react'
+import type { CityWeather, RadarLayer } from '../types/weather'
 
 interface LiveRadarMapProps {
-  city: CityWeather;
+  city: CityWeather
 }
 
 const LAYER_LABELS: Record<RadarLayer, string> = {
   precipitation: 'Rain',
   wind: 'Wind',
   temperature: 'Temp',
-};
+}
 
 function RadarViewport({
   city,
@@ -18,25 +18,27 @@ function RadarViewport({
   phase,
   large = false,
 }: {
-  city: CityWeather;
-  layer: RadarLayer;
-  phase: number;
-  large?: boolean;
+  city: CityWeather
+  layer: RadarLayer
+  phase: number
+  large?: boolean
 }) {
-  const driftX = Math.sin(phase * 0.14) * 6;
-  const driftY = Math.cos(phase * 0.11) * 4;
+  const driftX = Math.sin(phase * 0.14) * 6
+  const driftY = Math.cos(phase * 0.11) * 4
 
   const palette =
     layer === 'precipitation'
       ? { core: '#FDBA74', mid: '#F97316', outer: '#38BDF8' }
       : layer === 'wind'
-      ? { core: '#99F6E4', mid: '#2DD4BF', outer: '#3B82F6' }
-      : { core: '#FCA5A5', mid: '#F59E0B', outer: '#A855F7' };
+        ? { core: '#99F6E4', mid: '#2DD4BF', outer: '#3B82F6' }
+        : { core: '#FCA5A5', mid: '#F59E0B', outer: '#A855F7' }
 
   return (
     <div
       className={`relative w-full overflow-hidden rounded-xl border border-white/12 bg-[#111B2E] ${
-        large ? 'h-[320px] sm:h-[420px]' : 'h-[165px] md:flex-1 md:min-h-[175px] lg:flex-none lg:h-[155px]'
+        large
+          ? 'h-[320px] sm:h-[420px]'
+          : 'h-[165px] md:flex-1 md:min-h-[175px] lg:flex-none lg:h-[155px]'
       }`}
     >
       <svg
@@ -120,9 +122,9 @@ function RadarViewport({
 
         {/* Animated Radar Plumes */}
         {city.radarHotspots.map((spot, idx) => {
-          const cx = (spot.x / 100) * 320 + driftX * (idx % 2 === 0 ? 1 : -0.7);
-          const cy = (spot.y / 100) * 180 + driftY * (idx % 2 === 0 ? 0.8 : -0.6);
-          const r = spot.radius * 2.2;
+          const cx = (spot.x / 100) * 320 + driftX * (idx % 2 === 0 ? 1 : -0.7)
+          const cy = (spot.y / 100) * 180 + driftY * (idx % 2 === 0 ? 0.8 : -0.6)
+          const r = spot.radius * 2.2
           return (
             <ellipse
               key={idx}
@@ -133,7 +135,7 @@ function RadarViewport({
               fill={idx === 0 ? 'url(#radarCellPrimary)' : 'url(#radarCellSecondary)'}
               opacity={0.55 + spot.intensity * 0.45}
             />
-          );
+          )
         })}
 
         {/* Wind vectors when wind layer is active */}
@@ -147,20 +149,21 @@ function RadarViewport({
               [155, 134, 180, 122],
               [224, 108, 248, 98],
             ].map(([x1, y1, x2, y2], idx) => (
-              <line
-                key={idx}
-                x1={x1 + driftX * 0.6}
-                y1={y1}
-                x2={x2 + driftX * 0.6}
-                y2={y2}
-              />
+              <line key={idx} x1={x1 + driftX * 0.6} y1={y1} x2={x2 + driftX * 0.6} y2={y2} />
             ))}
           </g>
         )}
 
         {/* Active City Marker Reticle */}
         <g transform="translate(168, 92)">
-          <circle cx="0" cy="0" r="10" stroke="rgba(255,255,255,0.28)" strokeWidth="1" fill="none" />
+          <circle
+            cx="0"
+            cy="0"
+            r="10"
+            stroke="rgba(255,255,255,0.28)"
+            strokeWidth="1"
+            fill="none"
+          />
           <circle cx="0" cy="0" r="3" fill="#FFFFFF" />
         </g>
       </svg>
@@ -170,22 +173,22 @@ function RadarViewport({
         {city.latitude.toFixed(2)}°, {city.longitude.toFixed(2)}°
       </div>
     </div>
-  );
+  )
 }
 
 export function LiveRadarMap({ city }: LiveRadarMapProps) {
-  const [layer, setLayer] = useState<RadarLayer>('precipitation');
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [phase, setPhase] = useState(0);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [layer, setLayer] = useState<RadarLayer>('precipitation')
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [phase, setPhase] = useState(0)
+  const [modalOpen, setModalOpen] = useState(false)
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying) return
     const id = window.setInterval(() => {
-      setPhase((p) => p + 1);
-    }, 180);
-    return () => window.clearInterval(id);
-  }, [isPlaying]);
+      setPhase((p) => p + 1)
+    }, 180)
+    return () => window.clearInterval(id)
+  }, [isPlaying])
 
   return (
     <>
@@ -208,9 +211,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
                 type="button"
                 onClick={() => setLayer(key)}
                 className={`px-2 py-1 sm:px-1.5 sm:py-0.5 rounded text-[11px] sm:text-[10px] font-medium transition-colors ${
-                  layer === key
-                    ? 'bg-white/16 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
+                  layer === key ? 'bg-white/16 text-white' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {LAYER_LABELS[key]}
@@ -222,7 +223,11 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
               onClick={() => setIsPlaying((p) => !p)}
               className="w-7 h-7 sm:w-6 sm:h-6 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
-              {isPlaying ? <Pause className="w-3.5 h-3.5 sm:w-3 sm:h-3" /> : <Play className="w-3.5 h-3.5 sm:w-3 sm:h-3" />}
+              {isPlaying ? (
+                <Pause className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+              ) : (
+                <Play className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+              )}
             </button>
             <button
               type="button"
@@ -275,9 +280,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
                     type="button"
                     onClick={() => setLayer(key)}
                     className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                      layer === key
-                        ? 'bg-white/15 text-white'
-                        : 'text-slate-400 hover:text-white'
+                      layer === key ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     {LAYER_LABELS[key]}
@@ -298,5 +301,5 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
         </div>
       )}
     </>
-  );
+  )
 }
