@@ -30,7 +30,7 @@ export function ClockDial({ clock }: ClockDialProps) {
   })
 
   return (
-    <div className="relative flex items-center justify-center w-[156px] h-[156px] sm:w-[192px] sm:h-[192px] xl:w-[198px] xl:h-[198px] select-none">
+    <div className="relative flex items-center justify-center w-[156px] h-[156px] sm:w-[192px] sm:h-[192px] xl:w-[198px] xl:h-[198px] compact-landscape:w-[100px] compact-landscape:h-[100px] select-none">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full" aria-hidden="true">
         <defs>
           <linearGradient id="clockArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -88,15 +88,15 @@ export function ClockDial({ clock }: ClockDialProps) {
         <div className="flex items-baseline gap-1">
           <span
             data-testid="clock-time"
-            className="font-display text-[32px] sm:text-[40px] xl:text-[42px] font-semibold tracking-tight text-white tabular-nums leading-none drop-shadow-[0_2px_12px_rgba(147,197,253,0.3)]"
+            className="font-display text-[32px] sm:text-[40px] xl:text-[42px] compact-landscape:text-[19px] font-semibold tracking-tight text-white tabular-nums leading-none drop-shadow-[0_2px_12px_rgba(147,197,253,0.3)]"
           >
             {clock.time}
           </span>
-          <span className="text-[13px] sm:text-[16px] font-medium text-sky-100/80 tracking-wide">
+          <span className="text-[13px] sm:text-[16px] compact-landscape:text-[9px] font-medium text-sky-100/80 tracking-wide">
             {clock.period}
           </span>
         </div>
-        <div className="mt-1 sm:mt-1.5 text-[9px] sm:text-[10px] font-medium tracking-[0.12em] sm:tracking-[0.14em] text-slate-300/75 uppercase tabular-nums">
+        <div className="mt-1 sm:mt-1.5 text-[9px] sm:text-[10px] font-medium tracking-[0.12em] sm:tracking-[0.14em] text-slate-300/75 uppercase tabular-nums compact-landscape:hidden">
           LOCAL TIME · {clock.gmtLabel}
         </div>
       </div>

@@ -70,17 +70,17 @@ export function Header({
   }
 
   return (
-    <header className="relative z-30 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-7 py-3.5 sm:py-4 border-b border-white/10">
+    <header className="relative z-30 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between compact-landscape:flex-row compact-landscape:items-center compact-landscape:justify-between compact-landscape:gap-2 px-4 sm:px-7 compact-landscape:px-3 py-3.5 sm:py-4 compact-landscape:py-1.5 border-b border-white/10">
       {/* Brand + Active Location & Date */}
       <div className="flex items-center gap-3 min-w-0">
-        <AuraBrandOrb className="w-8 h-8 shrink-0" />
+        <AuraBrandOrb className="w-8 h-8 compact-landscape:w-6 compact-landscape:h-6 shrink-0" />
         <div className="min-w-0">
-          <div className="font-display text-sm sm:text-[15px] font-semibold tracking-[0.08em] text-white uppercase whitespace-nowrap">
+          <div className="font-display text-sm sm:text-[15px] compact-landscape:text-[12px] font-semibold tracking-[0.08em] text-white uppercase whitespace-nowrap">
             AURA WEATHER
           </div>
           <div
             data-testid="active-location"
-            className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.06em] text-slate-300/80 uppercase truncate"
+            className="flex items-center gap-1.5 text-[11px] compact-landscape:text-[9px] font-medium tracking-[0.06em] text-slate-300/80 uppercase truncate"
           >
             <MapPin className="w-3 h-3 text-slate-300/80 shrink-0" aria-hidden="true" />
             <span className="truncate">
@@ -91,12 +91,12 @@ export function Header({
       </div>
 
       {/* Right controls: Search + Alerts + Saved Locations + Unit Toggle */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 compact-landscape:gap-1.5 shrink-0">
         {/* City Search Input & Dropdown */}
         <div ref={searchWrapRef} className="relative flex-1 sm:flex-initial min-w-0">
           <div className="relative flex items-center">
             <Search
-              className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none"
+              className="w-3.5 h-3.5 compact-landscape:w-3 compact-landscape:h-3 text-slate-400 absolute left-3 compact-landscape:left-2.5 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -110,7 +110,7 @@ export function Header({
               onKeyDown={handleSearchKeyDown}
               placeholder="Search city..."
               aria-label="Search city"
-              className="w-full sm:w-[215px] h-10 sm:h-9 pl-8.5 pr-7 rounded-lg bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.11] border border-white/12 focus:border-sky-300/40 text-xs text-slate-100 placeholder:text-slate-400 outline-none transition-colors"
+              className="w-full sm:w-[215px] compact-landscape:w-[150px] h-10 sm:h-9 compact-landscape:h-7 pl-8.5 pr-7 compact-landscape:pl-7 compact-landscape:pr-6 rounded-lg bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.11] border border-white/12 focus:border-sky-300/40 text-xs compact-landscape:text-[10px] text-slate-100 placeholder:text-slate-400 outline-none transition-colors"
             />
             {searchQuery && (
               <button
@@ -180,9 +180,9 @@ export function Header({
               setAlertsOpen((v) => !v)
               setSavedOpen(false)
             }}
-            className="relative flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition-colors"
+            className="relative flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 compact-landscape:w-7 compact-landscape:h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition-colors"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4 compact-landscape:w-3.5 compact-landscape:h-3.5" />
             {city.alerts.length > 0 && (
               <span className="sr-only">{city.alerts.length} active weather alerts</span>
             )}
@@ -237,9 +237,9 @@ export function Header({
               setSavedOpen((v) => !v)
               setAlertsOpen(false)
             }}
-            className="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-slate-200/90 hover:bg-white text-slate-800 border border-white/25 transition-colors overflow-hidden"
+            className="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 compact-landscape:w-7 compact-landscape:h-7 rounded-full bg-slate-200/90 hover:bg-white text-slate-800 border border-white/25 transition-colors overflow-hidden"
           >
-            <User className="w-4.5 h-4.5" />
+            <User className="w-4.5 h-4.5 compact-landscape:w-3.5 compact-landscape:h-3.5" />
           </button>
 
           {savedOpen && (
@@ -310,7 +310,7 @@ export function Header({
           onClick={onToggleUnit}
           aria-label={`Switch temperature unit, currently ${unit === 'C' ? 'Celsius' : 'Fahrenheit'}`}
           data-testid="unit-toggle"
-          className="h-10 sm:h-9 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-xs font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
+          className="h-10 sm:h-9 compact-landscape:h-7 px-2.5 compact-landscape:px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-xs compact-landscape:text-[10px] font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
         >
           <span className={unit === 'C' ? 'text-white font-semibold' : 'text-slate-400'}>°C</span>
           <span className="text-slate-500">/</span>
