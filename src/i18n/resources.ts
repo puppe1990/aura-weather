@@ -24,6 +24,22 @@ export const resources = {
         languageToggleAria: 'Switch language, currently {{language}}',
         english: 'English',
         portuguese: 'Portuguese',
+        customize: 'Customize dashboard',
+        showAll: 'Show all',
+        textSize: 'Text size',
+        fontSizes: {
+          normal: 'Normal',
+          large: 'Large',
+          larger: 'Larger',
+        },
+        sections: {
+          clock: 'Clock',
+          current: 'Current conditions',
+          hourly: 'Hourly forecast',
+          metrics: 'Weather metrics',
+          outlook: '7-day outlook',
+          radar: 'Live radar',
+        },
       },
       severity: {
         advisory: 'Advisory',
@@ -107,6 +123,7 @@ export const resources = {
       },
       app: {
         feelsLike: 'Feels like {{temp}}',
+        allHidden: 'All dashboard cards are hidden.',
       },
       conditions: {
         'light-rain-night': 'Light Rain Shower',
@@ -158,6 +175,22 @@ export const resources = {
         languageToggleAria: 'Alternar idioma, atualmente {{language}}',
         english: 'Inglês',
         portuguese: 'Português',
+        customize: 'Personalizar painel',
+        showAll: 'Mostrar tudo',
+        textSize: 'Tamanho da fonte',
+        fontSizes: {
+          normal: 'Normal',
+          large: 'Grande',
+          larger: 'Maior',
+        },
+        sections: {
+          clock: 'Relógio',
+          current: 'Condição atual',
+          hourly: 'Previsão por hora',
+          metrics: 'Métricas do tempo',
+          outlook: 'Previsão de 7 dias',
+          radar: 'Radar ao vivo',
+        },
       },
       severity: {
         advisory: 'Aviso',
@@ -240,6 +273,7 @@ export const resources = {
       },
       app: {
         feelsLike: 'Sensação de {{temp}}',
+        allHidden: 'Todos os cartões do painel estão ocultos.',
       },
       conditions: {
         'light-rain-night': 'Chuva leve',

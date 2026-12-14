@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MotionConfig } from 'motion/react'
 import { ClockDial } from './components/ClockDial'
@@ -9,8 +9,15 @@ import { SevenDayOutlook } from './components/SevenDayOutlook'
 import { HeroWeatherIllustration } from './components/WeatherIcons'
 import { WeatherMetrics } from './components/WeatherMetrics'
 import { PRESET_CITIES } from './data/cities'
-import { fetchCityWeather, searchCities } from './services/weatherApi'
+import { useScreenWakeLock } from './hooks/useScreenWakeLock'
+import { cityToSearchResult, fetchCityWeather, searchCities } from './services/weatherApi'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from './types/weather'
+import {
+  parseFontScale,
+  parseHiddenSections,
+  type DashboardSection,
+  type FontScale,
+} from './utils/dashboardSections'
 import {
   alignPresetForecastToNow,
   formatTemp,
@@ -20,6 +27,8 @@ import {
 
 const STORAGE_UNIT_KEY = 'aura_weather_unit'
 const STORAGE_SAVED_KEY = 'aura_weather_saved_cities'
+const STORAGE_SECTIONS_KEY = 'aura_weather_hidden_sections'
+const STORAGE_FONT_SCALE_KEY = 'aura_weather_font_scale'
 
 const STARFIELD = [
   { x: '8%', y: '16%', size: 2, delay: '0s' },
@@ -35,6 +44,7 @@ const STARFIELD = [
 export default function App() {
   const { t, i18n } = useTranslation()
   const language: AppLanguage = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
+  useScreenWakeLock()
 
   const [unit, setUnit] = useState<TemperatureUnit>(() => {
     try {
@@ -60,7 +70,25 @@ export default function App() {
     return PRESET_CITIES.slice(0, 4)
   })
 
+  const [hiddenSections, setHiddenSections] = useState<DashboardSection[]>(() => {
+    try {
+      return parseHiddenSections(localStorage.getItem(STORAGE_SECTIONS_KEY))
+    } catch {
+      return []
+    }
+  })
+
+  const [fontScale, setFontScale] = useState<FontScale>(() => {
+    try {
+      return parseFontScale(localStorage.getItem(STORAGE_FONT_SCALE_KEY))
+    } catch {
+      return 1
+    }
+  })
+
   const [selectedCity, setSelectedCity] = useState<CityWeather>(PRESET_CITIES[0])
+  const selectedCityRef = useRef(selectedCity)
+  selectedCityRef.current = selectedCity
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<CitySearchResult[]>(() =>
     PRESET_CITIES.map((c) => ({
@@ -76,6 +104,7 @@ export default function App() {
   const [isSearching, setIsSearching] = useState(false)
   const [isLoadingCity, setIsLoadingCity] = useState(false)
   const [nowMs, setNowMs] = useState(() => Date.now())
+  const [clockMs, setClockMs] = useState(() => Date.now())
 
   const activeCity = useMemo(
     () =>
@@ -86,6 +115,38 @@ export default function App() {
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 30_000)
     return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    const id = window.setInterval(() => setClockMs(Date.now()), 1_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    const refresh = async () => {
+      const current = selectedCityRef.current
+      const weather = await fetchCityWeather(cityToSearchResult(current))
+      if (!cancelled) {
+        setSelectedCity((prev) => (prev.id === current.id ? weather : prev))
+      }
+    }
+
+    void refresh()
+    const interval = window.setInterval(() => void refresh(), 15 * 60_000)
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void refresh()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
   }, [])
 
   useEffect(() => {
@@ -103,6 +164,22 @@ export default function App() {
       // ignore
     }
   }, [savedCities])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_SECTIONS_KEY, JSON.stringify(hiddenSections))
+    } catch {
+      // ignore
+    }
+  }, [hiddenSections])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_FONT_SCALE_KEY, String(fontScale))
+    } catch {
+      // ignore
+    }
+  }, [fontScale])
 
   useEffect(() => {
     let cancelled = false
@@ -140,9 +217,35 @@ export default function App() {
     })
   }
 
+  const toggleSection = (section: DashboardSection) => {
+    setHiddenSections((prev) =>
+      prev.includes(section) ? prev.filter((item) => item !== section) : [...prev, section],
+    )
+  }
+
+  const showAllSections = () => setHiddenSections([])
+
+  const showClock = !hiddenSections.includes('clock')
+  const showCurrent = !hiddenSections.includes('current')
+  const showHourly = !hiddenSections.includes('hourly')
+  const showMetrics = !hiddenSections.includes('metrics')
+  const showOutlook = !hiddenSections.includes('outlook')
+  const showRadar = !hiddenSections.includes('radar')
+  const showLeftColumn = showClock || showCurrent
+  const showCenterColumn = showHourly || showMetrics
+  const showRightColumn = showOutlook || showRadar
+  const visibleColumns = [showLeftColumn, showCenterColumn, showRightColumn].filter(Boolean).length
+  const gridColumnsClass =
+    visibleColumns === 3
+      ? 'lg:grid-cols-[280px_minmax(0,1fr)_335px] xl:grid-cols-[310px_minmax(0,1fr)_365px] compact-landscape:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.7fr)_minmax(170px,1.05fr)]'
+      : visibleColumns === 2
+        ? 'lg:grid-cols-[minmax(240px,0.9fr)_minmax(0,2fr)] compact-landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'
+        : 'lg:grid-cols-1 compact-landscape:grid-cols-1'
+  const rightColumnClass = showOutlook && showRadar ? 'md:grid-cols-2' : 'md:grid-cols-1'
+
   const clock = useMemo(
-    () => getCityLocalTime(activeCity.timezoneOffsetMinutes, nowMs, language),
-    [activeCity.timezoneOffsetMinutes, nowMs, language],
+    () => getCityLocalTime(activeCity.timezoneOffsetMinutes, clockMs, language),
+    [activeCity.timezoneOffsetMinutes, clockMs, language],
   )
 
   const summaryText = activeCity.isLiveFetched
@@ -172,7 +275,10 @@ export default function App() {
         />
 
         {/* Main Frosted Glass Dashboard Shell */}
-        <main className="relative z-10 w-full max-w-[1280px] rounded-[20px] sm:rounded-[24px] compact-landscape:rounded-xl bg-[#18233A]/85 backdrop-blur-xl border border-white/14 shadow-[0_24px_70px_rgba(4,9,20,0.6)] overflow-hidden">
+        <main
+          style={{ zoom: fontScale }}
+          className="relative z-10 w-full max-w-[1280px] rounded-[20px] sm:rounded-[24px] compact-landscape:rounded-xl bg-[#18233A]/85 backdrop-blur-xl border border-white/14 shadow-[0_24px_70px_rgba(4,9,20,0.6)] overflow-hidden"
+        >
           {/* Subtle internal starfield & atmospheric dusk cloud layer */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             {STARFIELD.map((star, idx) => (
@@ -218,82 +324,124 @@ export default function App() {
             savedCities={savedCities}
             onToggleSaveCurrent={handleToggleSaveCurrent}
             isCurrentSaved={isCurrentSaved}
+            hiddenSections={hiddenSections}
+            onToggleSection={toggleSection}
+            onShowAllSections={showAllSections}
+            fontScale={fontScale}
+            onChangeFontScale={setFontScale}
           />
 
           {/* Dashboard Responsive Bento Grid: Mobile (1-col) -> Tablet (md 2-col split) -> Desktop (lg/xl 3-col) */}
           <div
-            className={`relative z-10 grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_335px] xl:grid-cols-[310px_minmax(0,1fr)_365px] compact-landscape:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.7fr)_minmax(170px,1.05fr)] gap-5 sm:gap-6 compact-landscape:gap-2 p-4 sm:p-6 lg:p-7 compact-landscape:p-2 transition-opacity duration-200 ${
+            className={`relative z-10 grid grid-cols-1 ${gridColumnsClass} gap-5 sm:gap-6 compact-landscape:gap-2 p-4 sm:p-6 lg:p-7 compact-landscape:p-2 transition-opacity duration-200 ${
               isLoadingCity ? 'opacity-70' : 'opacity-100'
             }`}
           >
             {/* Left Hero Column (on tablet md: horizontal spotlight; on desktop lg: tall left column) */}
-            <section
-              aria-label="Current weather overview"
-              className="flex flex-col md:flex-row lg:flex-col compact-landscape:flex-col compact-landscape:justify-center items-center justify-between gap-4 md:gap-6 lg:gap-0 compact-landscape:gap-2 py-1 lg:py-2 compact-landscape:py-0 lg:min-h-[430px] compact-landscape:min-h-0"
-            >
-              {/* Clock Dial */}
-              <div className="flex justify-center shrink-0">
-                <ClockDial clock={clock} />
-              </div>
+            {showLeftColumn && (
+              <section
+                aria-label="Current weather overview"
+                className="flex flex-col md:flex-row lg:flex-col compact-landscape:flex-col compact-landscape:justify-center items-center justify-between gap-4 md:gap-6 lg:gap-0 compact-landscape:gap-2 py-1 lg:py-2 compact-landscape:py-0 lg:min-h-[430px] compact-landscape:min-h-0"
+              >
+                {/* Clock Dial */}
+                {showClock && (
+                  <div className="flex justify-center shrink-0">
+                    <ClockDial clock={clock} />
+                  </div>
+                )}
 
-              {/* Volumetric Weather Illustration + Current Temperature */}
-              <div className="flex flex-col items-center lg:items-stretch justify-between flex-1 w-full compact-landscape:flex-none compact-landscape:justify-start">
-                <div className="w-full flex justify-center my-1 sm:my-3 lg:my-4 compact-landscape:hidden">
-                  <HeroWeatherIllustration condition={activeCity.current.condition} />
-                </div>
-
-                <div className="w-full px-1 sm:px-3 text-center md:text-left compact-landscape:text-center">
-                  <div className="flex items-center justify-center md:justify-start compact-landscape:justify-center gap-3.5 sm:gap-4 compact-landscape:gap-2">
-                    <div
-                      data-testid="hero-temp"
-                      className="font-display text-[44px] sm:text-[52px] xl:text-[54px] compact-landscape:text-[30px] font-semibold tracking-tight text-white tabular-nums leading-none"
-                    >
-                      {formatTemp(activeCity.current.tempC, unit, true)}
+                {/* Volumetric Weather Illustration + Current Temperature */}
+                {showCurrent && (
+                  <div className="flex flex-col items-center lg:items-stretch justify-between flex-1 w-full compact-landscape:flex-none compact-landscape:justify-start">
+                    <div className="w-full flex justify-center my-1 sm:my-3 lg:my-4 compact-landscape:hidden">
+                      <HeroWeatherIllustration condition={activeCity.current.condition} />
                     </div>
-                    <div className="min-w-0 text-left">
-                      <div className="text-[15px] sm:text-[17px] compact-landscape:text-[12px] font-medium text-white leading-snug">
-                        {t(`conditions.${activeCity.current.condition}`)}
+
+                    <div className="w-full px-1 sm:px-3 text-center md:text-left compact-landscape:text-center">
+                      <div className="flex items-center justify-center md:justify-start compact-landscape:flex-col compact-landscape:justify-center gap-3.5 sm:gap-4 compact-landscape:gap-0.5">
+                        <div
+                          data-testid="hero-temp"
+                          className="font-display text-[44px] sm:text-[52px] xl:text-[54px] compact-landscape:text-[30px] font-semibold tracking-tight text-white tabular-nums leading-none"
+                        >
+                          {formatTemp(activeCity.current.tempC, unit, true)}
+                        </div>
+                        <div className="min-w-0 text-left compact-landscape:text-center">
+                          <div className="text-[15px] sm:text-[17px] compact-landscape:text-[12px] font-medium text-white leading-snug">
+                            {t(`conditions.${activeCity.current.condition}`)}
+                          </div>
+                          <div
+                            data-testid="hero-feels-like"
+                            className="text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80 tabular-nums mt-0.5"
+                          >
+                            {t('app.feelsLike', {
+                              temp: formatTemp(activeCity.current.feelsLikeC, unit, true),
+                            })}
+                          </div>
+                        </div>
                       </div>
-                      <div
-                        data-testid="hero-feels-like"
-                        className="text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80 tabular-nums mt-0.5"
-                      >
-                        {t('app.feelsLike', {
-                          temp: formatTemp(activeCity.current.feelsLikeC, unit, true),
-                        })}
-                      </div>
+                      <p className="mt-2.5 sm:mt-3 compact-landscape:mt-1 text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80">
+                        {summaryText}
+                      </p>
                     </div>
                   </div>
-                  <p className="mt-2.5 sm:mt-3 compact-landscape:mt-1 text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80">
-                    {summaryText}
-                  </p>
-                </div>
-              </div>
-            </section>
+                )}
+              </section>
+            )}
 
             {/* Center Column: Hourly Forecast + Weather Metrics */}
-            <div className="flex flex-col justify-between gap-5 sm:gap-6 compact-landscape:gap-2">
-              <HourlyForecast
-                key={`hourly-${activeCity.id}`}
-                hourly={activeCity.hourly}
-                unit={unit}
-              />
-              <WeatherMetrics
-                key={`metrics-${activeCity.id}`}
-                current={activeCity.current}
-                unit={unit}
-              />
-            </div>
+            {showCenterColumn && (
+              <div
+                className={`flex flex-col justify-between gap-5 sm:gap-6 compact-landscape:gap-2 ${
+                  showHourly && showMetrics ? '' : 'compact-landscape:justify-center'
+                }`}
+              >
+                {showHourly && (
+                  <HourlyForecast
+                    key={`hourly-${activeCity.id}`}
+                    hourly={activeCity.hourly}
+                    unit={unit}
+                  />
+                )}
+                {showMetrics && (
+                  <WeatherMetrics
+                    key={`metrics-${activeCity.id}`}
+                    current={activeCity.current}
+                    unit={unit}
+                  />
+                )}
+              </div>
+            )}
 
             {/* Right Column: on tablet md sits side-by-side 2-col; on desktop lg stacks vertically */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 compact-landscape:grid-cols-1 gap-5 compact-landscape:gap-2 lg:justify-between">
-              <SevenDayOutlook
-                key={`daily-${activeCity.id}`}
-                daily={activeCity.daily}
-                unit={unit}
-              />
-              <LiveRadarMap city={activeCity} />
-            </div>
+            {showRightColumn && (
+              <div
+                className={`grid grid-cols-1 ${rightColumnClass} lg:grid-cols-1 compact-landscape:grid-cols-1 gap-5 compact-landscape:gap-2 lg:justify-between ${
+                  showOutlook && showRadar ? '' : 'compact-landscape:content-center'
+                }`}
+              >
+                {showOutlook && (
+                  <SevenDayOutlook
+                    key={`daily-${activeCity.id}`}
+                    daily={activeCity.daily}
+                    unit={unit}
+                  />
+                )}
+                {showRadar && <LiveRadarMap city={activeCity} />}
+              </div>
+            )}
+
+            {visibleColumns === 0 && (
+              <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-6 text-center">
+                <p className="text-sm text-slate-300">{t('app.allHidden')}</p>
+                <button
+                  type="button"
+                  onClick={showAllSections}
+                  className="mt-3 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-white"
+                >
+                  {t('header.showAll')}
+                </button>
+              </div>
+            )}
           </div>
         </main>
       </div>

@@ -64,7 +64,7 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 onClick={() =>
                   setExpandedDay((curr) => (curr === day.dayLabel ? null : day.dayLabel))
                 }
-                className="w-full py-2.5 sm:py-2 compact-landscape:py-0 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_1fr] sm:grid-cols-[84px_26px_68px_1fr] compact-landscape:grid-cols-[58px_18px_54px_1fr] items-center gap-1.5 compact-landscape:gap-1 text-left"
+                className="w-full py-2.5 sm:py-2 compact-landscape:py-0 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_minmax(0,1fr)] sm:grid-cols-[84px_26px_68px_minmax(0,1fr)] compact-landscape:grid-cols-[64px_18px_minmax(0,1fr)] items-center gap-1.5 compact-landscape:gap-1 text-left"
               >
                 <span className="text-[12px] sm:text-[12.5px] compact-landscape:text-[9px] font-medium text-slate-200 whitespace-nowrap">
                   {translateDayLabel(day.dayLabel, language)}
@@ -77,12 +77,12 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 </span>
                 <span
                   data-testid="daily-temp-range"
-                  className="text-[12px] sm:text-[12.5px] compact-landscape:text-[10px] font-medium text-white tabular-nums whitespace-nowrap"
+                  className="text-[12px] sm:text-[12.5px] compact-landscape:text-[10px] font-medium text-white tabular-nums whitespace-nowrap compact-landscape:text-right"
                 >
                   {formatTemp(day.highC, unit)}
                   <span className="text-slate-400"> / {formatTemp(day.lowC, unit)}</span>
                 </span>
-                <span className="text-[11.5px] sm:text-[12px] compact-landscape:text-[9px] text-slate-300 text-right truncate">
+                <span className="text-[11.5px] sm:text-[12px] compact-landscape:hidden text-slate-300 text-right truncate">
                   {t(`conditions.${day.condition}`)}
                 </span>
               </motion.button>

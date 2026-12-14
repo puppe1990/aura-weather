@@ -43,6 +43,7 @@ export function formatGmtOffset(offsetMinutes: number): string {
 export interface FormattedClock {
   time: string
   time24: string
+  seconds: string
   period: 'AM' | 'PM'
   gmtLabel: string
   dateLabel: string
@@ -175,6 +176,7 @@ export function getCityLocalTime(
   const shifted = new Date(nowMs + timezoneOffsetMinutes * 60_000)
   const hours24 = shifted.getUTCHours()
   const minutes = shifted.getUTCMinutes()
+  const seconds = shifted.getUTCSeconds()
   const period: 'AM' | 'PM' = hours24 >= 12 ? 'PM' : 'AM'
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12
 
@@ -186,12 +188,13 @@ export function getCityLocalTime(
       ? `${PT_WEEKDAYS[WEEKDAYS[shifted.getUTCDay()]]}, ${day} ${PT_MONTHS[MONTHS[shifted.getUTCMonth()]]}`
       : `${WEEKDAYS[shifted.getUTCDay()]}, ${MONTHS[shifted.getUTCMonth()]} ${day}`
 
-  // 12-hour analog dial progress around the clock face
-  const progress = ((hours24 % 12) + minutes / 60) / 12
+  // Analog dial progress around the clock face (hours, minutes and seconds)
+  const progress = ((hours24 % 12) + minutes / 60 + seconds / 3600) / 12
 
   return {
     time,
     time24,
+    seconds: String(seconds).padStart(2, '0'),
     period,
     gmtLabel,
     dateLabel,
@@ -307,6 +310,7 @@ export function degreesToCompass(deg: number): string {
 export interface OpenMeteoRawPayload {
   utc_offset_seconds: number
   current: {
+    time?: string
     temperature_2m: number
     apparent_temperature: number
     relative_humidity_2m: number
@@ -350,8 +354,12 @@ export function normalizeOpenMeteoResponse(
     payload.current.is_day === 1,
   )
 
-  const nowLocalIsoPrefix = new Date(Date.now() + offsetMinutes * 60_000).toISOString().slice(0, 13)
-  let startIdx = payload.hourly.time.findIndex((t) => t.slice(0, 13) >= nowLocalIsoPrefix)
+  // Anchor the hourly window on the provider's own "now" when available; this
+  // keeps the forecast consistent even if the device clock is skewed.
+  const currentLocalIsoPrefix = (
+    payload.current.time ?? new Date(Date.now() + offsetMinutes * 60_000).toISOString()
+  ).slice(0, 13)
+  let startIdx = payload.hourly.time.findIndex((t) => t.slice(0, 13) >= currentLocalIsoPrefix)
   if (startIdx < 0) startIdx = 0
 
   const hourly: HourlyPoint[] = payload.hourly.time
