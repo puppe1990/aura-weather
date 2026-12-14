@@ -1,7 +1,14 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { HourlyPoint, TemperatureUnit } from '../types/weather'
-import { formatTemp, paginateHourly } from '../utils/weatherLogic'
+import {
+  convertWindSpeed,
+  formatHourLabel,
+  formatTemp,
+  paginateHourly,
+  type AppLanguage,
+} from '../utils/weatherLogic'
 import { DropletIcon, MiniWeatherIcon } from './WeatherIcons'
 
 interface HourlyForecastProps {
@@ -12,6 +19,8 @@ interface HourlyForecastProps {
 const VISIBLE_SLOTS = 6
 
 export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
+  const { t, i18n } = useTranslation()
+  const language: AppLanguage = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
   const [startIndex, setStartIndex] = useState(0)
   const [selectedSlotTime, setSelectedSlotTime] = useState<string | null>(null)
 
@@ -33,12 +42,12 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
           id="hourly-forecast-heading"
           className="text-xs compact-landscape:text-[10px] font-semibold tracking-[0.12em] text-slate-200 uppercase"
         >
-          HOURLY FORECAST
+          {t('hourly.title')}
         </h2>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            aria-label="Previous hours"
+            aria-label={t('hourly.prevAria')}
             disabled={!canPrev}
             onClick={() => setStartIndex((prev) => Math.max(0, prev - 2))}
             className="w-7 h-7 compact-landscape:w-5 compact-landscape:h-5 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-colors"
@@ -47,7 +56,7 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
           </button>
           <button
             type="button"
-            aria-label="Next hours"
+            aria-label={t('hourly.nextAria')}
             disabled={!canNext}
             onClick={() => setStartIndex((prev) => Math.min(maxStart, prev + 2))}
             className="w-7 h-7 compact-landscape:w-5 compact-landscape:h-5 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-colors"
@@ -74,7 +83,7 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
               }`}
             >
               <span className="text-[11px] compact-landscape:text-[9px] font-medium text-slate-300/80 whitespace-nowrap">
-                {slot.timeLabel}
+                {formatHourLabel(slot.timeLabel, language)}
               </span>
               <span
                 data-testid="hourly-temp"
@@ -101,12 +110,13 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
       {activePoint && (
         <div className="mt-2 compact-landscape:mt-1 px-3 py-1.5 compact-landscape:py-1 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-between text-[11px] compact-landscape:text-[9px] text-slate-300 tabular-nums">
           <span>
-            {activePoint.timeLabel} detail · Wind{' '}
-            {unit === 'F'
-              ? `${Math.round(activePoint.windKmh * 0.621)} mph`
-              : `${activePoint.windKmh} km/h`}
+            {t('hourly.detailWind', {
+              time: formatHourLabel(activePoint.timeLabel, language),
+              value: convertWindSpeed(activePoint.windKmh, unit).value,
+              unit: convertWindSpeed(activePoint.windKmh, unit).label,
+            })}
           </span>
-          <span>Humidity {activePoint.humidity}%</span>
+          <span>{t('hourly.humidity', { value: activePoint.humidity })}</span>
         </div>
       )}
 

@@ -1,7 +1,13 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { DailyOutlook, TemperatureUnit } from '../types/weather'
-import { convertWindSpeed, formatTemp } from '../utils/weatherLogic'
+import {
+  convertWindSpeed,
+  formatTemp,
+  translateDayLabel,
+  type AppLanguage,
+} from '../utils/weatherLogic'
 import { TiltCard } from './TiltCard'
 import { MiniWeatherIcon } from './WeatherIcons'
 
@@ -11,6 +17,8 @@ interface SevenDayOutlookProps {
 }
 
 export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
+  const { t, i18n } = useTranslation()
+  const language: AppLanguage = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
   const [expandedDay, setExpandedDay] = useState<string | null>(null)
   const prefersReducedMotion = useReducedMotion()
 
@@ -28,7 +36,7 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
         id="seven-day-heading"
         className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase mb-2.5 compact-landscape:mb-1 compact-landscape:text-[9px]"
       >
-        7-DAY OUTLOOK
+        {t('outlook.title')}
       </h2>
 
       <div className="divide-y divide-white/8">
@@ -58,8 +66,8 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 }
                 className="w-full py-2.5 sm:py-2 compact-landscape:py-0 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_1fr] sm:grid-cols-[84px_26px_68px_1fr] compact-landscape:grid-cols-[58px_18px_54px_1fr] items-center gap-1.5 compact-landscape:gap-1 text-left"
               >
-                <span className="text-[12px] sm:text-[12.5px] compact-landscape:text-[10px] font-medium text-slate-200 whitespace-nowrap">
-                  {day.dayLabel}
+                <span className="text-[12px] sm:text-[12.5px] compact-landscape:text-[9px] font-medium text-slate-200 whitespace-nowrap">
+                  {translateDayLabel(day.dayLabel, language)}
                 </span>
                 <span className="flex items-center justify-center">
                   <MiniWeatherIcon
@@ -75,7 +83,7 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                   <span className="text-slate-400"> / {formatTemp(day.lowC, unit)}</span>
                 </span>
                 <span className="text-[11.5px] sm:text-[12px] compact-landscape:text-[9px] text-slate-300 text-right truncate">
-                  {day.conditionText}
+                  {t(`conditions.${day.condition}`)}
                 </span>
               </motion.button>
 
@@ -88,13 +96,13 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                     transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                     className="mt-1 mb-2 mx-1.5 px-3 py-2 rounded-lg bg-white/[0.05] border border-white/8 grid grid-cols-2 gap-y-1 text-[11px] text-slate-300 tabular-nums"
                   >
-                    <span>Rain chance: {day.precipChance}%</span>
+                    <span>{t('outlook.rainChance', { value: day.precipChance })}</span>
                     <span className="text-right">
-                      Wind: {wind.value} {wind.label}
+                      {t('outlook.wind', { value: wind.value, unit: wind.label })}
                     </span>
-                    <span>Peak UV: {day.uvMax}</span>
+                    <span>{t('outlook.peakUv', { value: day.uvMax })}</span>
                     <span className="text-right">
-                      Sun: {day.sunrise} – {day.sunset}
+                      {t('outlook.sun', { rise: day.sunrise, set: day.sunset })}
                     </span>
                   </motion.div>
                 )}

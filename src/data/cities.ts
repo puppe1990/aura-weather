@@ -9,12 +9,6 @@ export const PRESET_CITIES: CityWeather[] = [
     latitude: -23.5505,
     longitude: -46.6333,
     timezoneOffsetMinutes: -180,
-    fixedClockDisplay: {
-      time: '10:42',
-      period: 'PM',
-      dateLabel: 'SUNDAY, DEC 13',
-      progress: 0.89,
-    },
     current: {
       tempC: 21,
       feelsLikeC: 20,

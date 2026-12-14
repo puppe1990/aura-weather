@@ -2,10 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PRESET_CITIES } from '../data/cities'
 import {
+  alignPresetForecastToNow,
   convertTemp,
   convertWindSpeed,
   degreesToCompass,
   formatGmtOffset,
+  formatHourLabel,
   formatTemp,
   getAqiStatus,
   getCityLocalTime,
@@ -13,6 +15,7 @@ import {
   normalizeOpenMeteoResponse,
   paginateHourly,
   searchLocalCities,
+  translateDayLabel,
 } from './weatherLogic'
 
 test('temperature conversions between Celsius and Fahrenheit', () => {
@@ -41,6 +44,33 @@ test('GMT offset and city local time formatting', () => {
   assert.equal(clock.period, 'PM')
   assert.equal(clock.gmtLabel, 'GMT -3')
   assert.equal(clock.dateLabel, 'SUNDAY, DEC 13')
+})
+
+test('pt-BR day and hour labels', () => {
+  assert.equal(translateDayLabel('Mon, Dec 14', 'pt-BR'), 'seg, 14 dez')
+  assert.equal(translateDayLabel('Mon, Dec 14', 'en'), 'Mon, Dec 14')
+  assert.equal(formatHourLabel('11 PM', 'pt-BR'), '23h')
+  assert.equal(formatHourLabel('12 AM', 'pt-BR'), '0h')
+  assert.equal(formatHourLabel('12 PM', 'pt-BR'), '12h')
+  assert.equal(formatHourLabel('11 PM', 'en'), '11 PM')
+})
+
+test('pt-BR clock uses 24h time and translated date', () => {
+  const utcMs = Date.UTC(2026, 11, 14, 1, 42, 0)
+  const clock = getCityLocalTime(-180, utcMs, 'pt-BR')
+  assert.equal(clock.time24, '22:42')
+  assert.equal(clock.dateLabel, 'domingo, 13 dez')
+})
+
+test('preset forecast labels follow the city current hour and day', () => {
+  const nowMs = Date.UTC(2026, 11, 14, 4, 5) // 01:05 in São Paulo
+  const aligned = alignPresetForecastToNow(PRESET_CITIES[0], nowMs)
+
+  assert.equal(aligned.hourly[0].timeLabel, '1 AM')
+  assert.equal(aligned.hourly[5].timeLabel, '6 AM')
+  assert.equal(aligned.daily[0].dayLabel, 'Mon, Dec 14')
+  assert.equal(aligned.daily[5].dayLabel, 'Sat, Dec 19')
+  assert.equal(PRESET_CITIES[0].hourly[0].timeLabel, '11 PM')
 })
 
 test('hourly forecast pagination clamps start index cleanly', () => {

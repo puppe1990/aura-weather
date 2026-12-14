@@ -59,12 +59,6 @@ export interface CityWeather {
   latitude: number
   longitude: number
   timezoneOffsetMinutes: number // e.g. -180 for GMT -3
-  fixedClockDisplay?: {
-    time: string
-    period: 'AM' | 'PM'
-    dateLabel: string
-    progress: number
-  }
   current: {
     tempC: number
     feelsLikeC: number

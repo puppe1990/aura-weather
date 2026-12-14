@@ -42,31 +42,135 @@ export function formatGmtOffset(offsetMinutes: number): string {
 
 export interface FormattedClock {
   time: string
+  time24: string
   period: 'AM' | 'PM'
   gmtLabel: string
   dateLabel: string
   progress: number
 }
 
+export type AppLanguage = 'en' | 'pt-BR'
+
 const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+
+const PT_WEEKDAYS: Record<string, string> = {
+  SUNDAY: 'domingo',
+  MONDAY: 'segunda',
+  TUESDAY: 'terça',
+  WEDNESDAY: 'quarta',
+  THURSDAY: 'quinta',
+  FRIDAY: 'sexta',
+  SATURDAY: 'sábado',
+}
+
+const PT_MONTHS: Record<string, string> = {
+  JAN: 'jan',
+  FEB: 'fev',
+  MAR: 'mar',
+  APR: 'abr',
+  MAY: 'mai',
+  JUN: 'jun',
+  JUL: 'jul',
+  AUG: 'ago',
+  SEP: 'set',
+  OCT: 'out',
+  NOV: 'nov',
+  DEC: 'dez',
+}
+
+const PT_WEEKDAYS_SHORT: Record<string, string> = {
+  SUN: 'dom',
+  MON: 'seg',
+  TUE: 'ter',
+  WED: 'qua',
+  THU: 'qui',
+  FRI: 'sex',
+  SAT: 'sáb',
+}
+
+export function translateDayLabel(dayLabel: string, language: AppLanguage): string {
+  if (language === 'en') {
+    return dayLabel
+  }
+  const match = /^(\w+), (\w+) (\d+)$/.exec(dayLabel)
+  if (!match) {
+    return dayLabel
+  }
+  const [, weekday, month, day] = match
+  return `${PT_WEEKDAYS_SHORT[weekday.toUpperCase()] ?? weekday}, ${day} ${PT_MONTHS[month.toUpperCase()] ?? month}`
+}
+
+const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
+
+export function formatHourFrom24(hour24: number): string {
+  const period = hour24 >= 12 ? 'PM' : 'AM'
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12
+  return `${hour12} ${period}`
+}
+
+export function formatDayLabel(date: Date): string {
+  return `${SHORT_WEEKDAYS[date.getUTCDay()]}, ${SHORT_MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`
+}
+
+// Preset cities carry fixed hourly/day labels; rebase them on the city's real
+// local hour and date so the dashboard never shows a stale clock.
+export function alignPresetForecastToNow(
+  city: CityWeather,
+  nowMs: number = Date.now(),
+): CityWeather {
+  const shifted = new Date(nowMs + city.timezoneOffsetMinutes * 60_000)
+  const baseHour = shifted.getUTCHours()
+  const baseDayMs = Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate())
+
+  return {
+    ...city,
+    hourly: city.hourly.map((point, idx) => ({
+      ...point,
+      timeLabel: formatHourFrom24((baseHour + idx) % 24),
+    })),
+    daily: city.daily.map((day, idx) => ({
+      ...day,
+      dayLabel: formatDayLabel(new Date(baseDayMs + idx * 86_400_000)),
+    })),
+  }
+}
+
+export function formatHourLabel(timeLabel: string, language: AppLanguage): string {
+  if (language === 'en') {
+    return timeLabel
+  }
+  const match = /^(\d{1,2}) (AM|PM)$/.exec(timeLabel)
+  if (!match) {
+    return timeLabel
+  }
+  let hours = Number(match[1]) % 12
+  if (match[2] === 'PM') {
+    hours += 12
+  }
+  return `${hours}h`
+}
 
 export function getCityLocalTime(
   timezoneOffsetMinutes: number,
   nowMs: number = Date.now(),
-  fixedOverride?: CityWeather['fixedClockDisplay'],
+  language: AppLanguage = 'en',
 ): FormattedClock {
   const gmtLabel = formatGmtOffset(timezoneOffsetMinutes)
-
-  if (fixedOverride) {
-    return {
-      time: fixedOverride.time,
-      period: fixedOverride.period,
-      gmtLabel,
-      dateLabel: fixedOverride.dateLabel,
-      progress: fixedOverride.progress,
-    }
-  }
 
   const shifted = new Date(nowMs + timezoneOffsetMinutes * 60_000)
   const hours24 = shifted.getUTCHours()
@@ -75,16 +179,19 @@ export function getCityLocalTime(
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12
 
   const time = `${hours12}:${String(minutes).padStart(2, '0')}`
-  const weekday = WEEKDAYS[shifted.getUTCDay()]
-  const month = MONTHS[shifted.getUTCMonth()]
+  const time24 = `${String(hours24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
   const day = shifted.getUTCDate()
-  const dateLabel = `${weekday}, ${month} ${day}`
+  const dateLabel =
+    language === 'pt-BR'
+      ? `${PT_WEEKDAYS[WEEKDAYS[shifted.getUTCDay()]]}, ${day} ${PT_MONTHS[MONTHS[shifted.getUTCMonth()]]}`
+      : `${WEEKDAYS[shifted.getUTCDay()]}, ${MONTHS[shifted.getUTCMonth()]} ${day}`
 
   // 12-hour analog dial progress around the clock face
   const progress = ((hours24 % 12) + minutes / 60) / 12
 
   return {
     time,
+    time24,
     period,
     gmtLabel,
     dateLabel,
@@ -252,15 +359,13 @@ export function normalizeOpenMeteoResponse(
     .map((iso, idx) => {
       const absIdx = startIdx + idx
       const hourNum = Number(iso.slice(11, 13))
-      const period = hourNum >= 12 ? 'PM' : 'AM'
-      const hour12 = hourNum % 12 === 0 ? 12 : hourNum % 12
       const isDay = payload.hourly.is_day
         ? payload.hourly.is_day[absIdx] === 1
         : hourNum >= 6 && hourNum < 18
       const mapped = mapWmoCodeToCondition(payload.hourly.weather_code[absIdx] ?? 0, isDay)
 
       return {
-        timeLabel: `${hour12} ${period}`,
+        timeLabel: formatHourFrom24(hourNum),
         tempC: Math.round(payload.hourly.temperature_2m[absIdx] ?? payload.current.temperature_2m),
         condition: mapped.condition,
         precipChance: Math.round(payload.hourly.precipitation_probability[absIdx] ?? 0),
@@ -273,27 +378,11 @@ export function normalizeOpenMeteoResponse(
       }
     })
 
-  const shortWeekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-  const shortMonths = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ]
-
   const daily: DailyOutlook[] = payload.daily.time.slice(1, 7).map((dateStr, idx) => {
     const absIdx = idx + 1
     const [y, m, d] = dateStr.split('-').map(Number)
     const dt = new Date(Date.UTC(y, m - 1, d))
-    const dayLabel = `${shortWeekdays[dt.getUTCDay()]}, ${shortMonths[dt.getUTCMonth()]} ${dt.getUTCDate()}`
+    const dayLabel = formatDayLabel(dt)
     const mapped = mapWmoCodeToCondition(payload.daily.weather_code[absIdx] ?? 1, true)
     const sunriseIso = payload.daily.sunrise?.[absIdx]
     const sunsetIso = payload.daily.sunset?.[absIdx]

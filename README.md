@@ -38,6 +38,10 @@ bash scripts/render-icons.sh   # icon-192.png, icon-512.png, apple-touch-icon.pn
 
 O service worker (`public/sw.js`) tem a lista de precache injetada no build pelo plugin `pwa-precache-manifest` em `vite.config.ts`: a primeira visita já deixa o app offline. Navegação é network-first (deploy novo aparece na hora) e assets com hash são stale-while-revalidate. O registro acontece só em produção (`src/main.tsx`).
 
+## Idiomas
+
+`i18next` + `react-i18next` com EN e pt-BR em `src/i18n/resources.ts`. O idioma inicial vem de `aura_weather_lang` (localStorage) ou do navegador (pt → pt-BR); o switcher **EN/PT** fica no header e persiste a escolha. Datas, horas, condições, status de AQI/UV, summaries e alertas são traduzidos; em pt-BR o relógio usa 24h.
+
 ## Estrutura
 
 ```
