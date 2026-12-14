@@ -2,12 +2,12 @@
 
 ![Aura Weather — dashboard atmosférico com relógio local, previsão hora a hora, 7 dias, métricas e radar](docs/screenshot.png)
 
-Dashboard atmosférico glassmorphic: relógio local com segundos e fuso da cidade, condição atual, previsão hora a hora, outlook de 7 dias, métricas (umidade, vento, precipitação, qualidade do ar e UV) e radar estilizado com camadas de chuva, vento e temperatura. Busca de cidade ou bairro de SP (105 bairros/distritos no dataset local, além do geocoding), botão de **minha localização** (Geolocation + reverse geocoding), cidades salvas e alternância °C/°F ficam no `localStorage`.
+Dashboard atmosférico glassmorphic: relógio local com segundos e fuso da cidade, condição atual, previsão hora a hora, outlook de 7 dias, métricas (umidade, vento, precipitação, qualidade do ar e UV) e radar estilizado com camadas de chuva, vento e temperatura. Busca de cidade ou bairro de SP (105 bairros/distritos no dataset local, além do geocoding), botão de **minha localização** (Geolocation + reverse geocoding), cidades salvas, última cidade/bairro e alternância °C/°F ficam no `localStorage`.
 
 Host: https://aura-weather.sites.gestaobem.com  
 Repo: [puppe1990/aura-weather](https://github.com/puppe1990/aura-weather)
 
-Export do AI Studio, sem backend e sem chave: os dados vêm das APIs públicas da [Open-Meteo](https://open-meteo.com/) (geocoding, forecast e air quality). Todas as cidades — inclusive as preset — buscam o clima ao vivo na abertura, a cada 15 min e ao voltar ao app; os presets guardam dados determinísticos só como fallback offline.
+Export do AI Studio, sem backend e sem chave: os dados vêm das APIs públicas da [Open-Meteo](https://open-meteo.com/) (geocoding, forecast e air quality). Todas as cidades — inclusive as preset — buscam o clima ao vivo na abertura, a cada 5 min, ao voltar ao app, focar a janela e reconectar (sem cache); os presets guardam dados determinísticos só como fallback offline.
 
 ## Stack
 

@@ -18,6 +18,7 @@ import {
   searchLocalPlaces,
 } from './services/weatherApi'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from './types/weather'
+import { loadStoredSelection, storeSelectedCity } from './utils/lastCity'
 import {
   parseFontScale,
   parseHiddenSections,
@@ -92,7 +93,32 @@ export default function App() {
     }
   })
 
-  const [selectedCity, setSelectedCity] = useState<CityWeather>(PRESET_CITIES[0])
+  const [selectedCity, setSelectedCity] = useState<CityWeather>(() => {
+    const stored = loadStoredSelection()
+    if (!stored) {
+      return PRESET_CITIES[0]
+    }
+    const preset = PRESET_CITIES.find(
+      (city) =>
+        city.id === stored.id ||
+        (city.name.toLowerCase() === stored.name.toLowerCase() &&
+          city.countryCode === stored.countryCode),
+    )
+    if (preset) {
+      return preset
+    }
+    const base = PRESET_CITIES[0]
+    return {
+      ...base,
+      id: stored.id,
+      name: stored.name,
+      countryCode: stored.countryCode,
+      regionLabel: stored.admin1 || stored.countryCode,
+      latitude: stored.latitude,
+      longitude: stored.longitude,
+      timezoneOffsetMinutes: stored.timezoneOffsetMinutes ?? base.timezoneOffsetMinutes,
+    }
+  })
   const selectedCityRef = useRef(selectedCity)
   selectedCityRef.current = selectedCity
   const [searchQuery, setSearchQuery] = useState('')
@@ -139,6 +165,7 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
+    let pending: number | null = null
 
     const refresh = async () => {
       const current = selectedCityRef.current
@@ -148,19 +175,38 @@ export default function App() {
       }
     }
 
+    const scheduleRefresh = () => {
+      if (pending !== null) {
+        return
+      }
+      pending = window.setTimeout(() => {
+        pending = null
+        void refresh()
+      }, 1_000)
+    }
+
     void refresh()
-    const interval = window.setInterval(() => void refresh(), 15 * 60_000)
+    const interval = window.setInterval(() => void refresh(), 5 * 60_000)
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        void refresh()
+        scheduleRefresh()
       }
     }
+    const onFocus = () => scheduleRefresh()
+    const onOnline = () => scheduleRefresh()
     document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('focus', onFocus)
+    window.addEventListener('online', onOnline)
 
     return () => {
       cancelled = true
       window.clearInterval(interval)
+      if (pending !== null) {
+        window.clearTimeout(pending)
+      }
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('focus', onFocus)
+      window.removeEventListener('online', onOnline)
     }
   }, [])
 
@@ -226,6 +272,7 @@ export default function App() {
   }, [locateError])
 
   const handleSelectCity = async (result: CitySearchResult) => {
+    storeSelectedCity(result)
     setIsLoadingCity(true)
     setSearchQuery('')
     const weather = await fetchCityWeather(result)
