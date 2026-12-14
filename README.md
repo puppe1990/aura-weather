@@ -30,7 +30,7 @@ Pre-commit (Husky + lint-staged): ESLint e Prettier nos arquivos staged e `npm t
 
 ## PWA
 
-Manifest em `public/manifest.webmanifest` (standalone, tema `#0E1526`) e ícone em `public/favicon.svg`, rasterizado nos PNGs por:
+Manifest em `public/manifest.webmanifest` (`fullscreen` com fallback `standalone` via `display_override`, tema `#0E1526`) e ícone em `public/favicon.svg`, rasterizado nos PNGs por:
 
 ```bash
 bash scripts/render-icons.sh   # icon-192.png, icon-512.png, apple-touch-icon.png (rsvg-convert)

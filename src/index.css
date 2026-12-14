@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* Phone in landscape: keep the whole dashboard on one screen. */
+@custom-variant compact-landscape (@media (orientation: landscape) and (max-height: 560px));
+/* Very short landscape phones (iPhone SE 1st gen, old Androids). */
+@custom-variant tiny-landscape (@media (orientation: landscape) and (max-height: 340px));
+
 @layer base {
   :root {
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -14,6 +19,13 @@
     color: #f1f5f9;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+  }
+
+  /* Installed PWA draws under the notch/status bar in fullscreen mode. */
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
   }
 
   h1,

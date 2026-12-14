@@ -28,24 +28,24 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
       initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5"
+      className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5 compact-landscape:p-2 compact-landscape:rounded-xl"
     >
       <h2
         id="weather-metrics-heading"
-        className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase mb-3.5 sm:mb-4"
+        className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase mb-3.5 sm:mb-4 compact-landscape:mb-1 compact-landscape:text-[9px]"
       >
         WEATHER METRICS
       </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 sm:gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-6 compact-landscape:grid-cols-6 gap-2.5 sm:gap-3.5 compact-landscape:gap-1.5">
         {/* Humidity */}
         <TiltCard
           data-testid="metric-card-humidity"
           entranceDelay={0.05}
           maxTiltDeg={6}
-          className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 px-3 sm:px-4 py-3 sm:py-4 flex items-center gap-2.5 sm:gap-3.5 transition-colors"
+          className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 px-3 sm:px-4 py-3 sm:py-4 compact-landscape:px-2 compact-landscape:py-1.5 flex items-center gap-2.5 sm:gap-3.5 transition-colors"
         >
-          <div className="relative w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
+          <div className="relative w-10 h-10 sm:w-12 sm:h-12 compact-landscape:hidden shrink-0 flex items-center justify-center">
             <svg
               viewBox="0 0 52 52"
               className="w-10 h-10 sm:w-12 sm:h-12 -rotate-90"
@@ -87,10 +87,10 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
             </svg>
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-medium tracking-[0.08em] sm:tracking-[0.1em] text-slate-400 uppercase">
+            <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.08em] sm:tracking-[0.1em] text-slate-400 uppercase">
               HUMIDITY
             </div>
-            <div className="mt-0.5 font-display text-lg sm:text-xl font-semibold text-white tabular-nums">
+            <div className="mt-0.5 font-display text-lg sm:text-xl compact-landscape:text-sm font-semibold text-white tabular-nums">
               {current.humidity}%
             </div>
           </div>
@@ -101,15 +101,15 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           data-testid="metric-card-wind"
           entranceDelay={0.11}
           maxTiltDeg={6}
-          className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-3 transition-colors"
+          className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 px-3 sm:px-4 py-3 sm:py-4 compact-landscape:px-2 compact-landscape:py-1.5 flex items-center justify-between gap-2 sm:gap-3 transition-colors"
         >
           <div className="min-w-0">
-            <div className="text-[10px] font-medium tracking-[0.08em] sm:tracking-[0.1em] text-slate-400 uppercase">
+            <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.08em] sm:tracking-[0.1em] text-slate-400 uppercase">
               WIND SPEED
             </div>
-            <div className="mt-0.5 font-display text-[15px] sm:text-[19px] font-semibold text-white tabular-nums whitespace-nowrap">
+            <div className="mt-0.5 font-display text-[15px] sm:text-[19px] compact-landscape:text-sm font-semibold text-white tabular-nums whitespace-nowrap">
               {wind.value} {wind.label}{' '}
-              <span className="text-slate-400 font-normal text-xs sm:text-sm">
+              <span className="text-slate-400 font-normal text-xs sm:text-sm compact-landscape:text-[10px]">
                 · {current.windDirection}
               </span>
             </div>
@@ -117,7 +117,7 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           <svg
             viewBox="0 0 44 36"
             fill="none"
-            className="hidden sm:block w-11 h-9 shrink-0"
+            className="hidden sm:block compact-landscape:hidden w-11 h-9 shrink-0"
             aria-hidden="true"
           >
             <path
@@ -146,9 +146,9 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           data-testid="metric-card-precipitation"
           entranceDelay={0.17}
           maxTiltDeg={7}
-          className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px] sm:min-h-[118px] transition-colors"
+          className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 compact-landscape:p-1.5 flex flex-col justify-between min-h-[96px] sm:min-h-[118px] compact-landscape:min-h-0 transition-colors"
         >
-          <div className="flex items-center gap-1" aria-hidden="true">
+          <div className="flex items-center gap-1 compact-landscape:hidden" aria-hidden="true">
             <svg viewBox="0 0 14 18" fill="none" className="w-4 h-5">
               <path
                 d="M7 1.5C7 1.5 2 7.5 2 11.2C2 14.1 4.24 16.5 7 16.5C9.76 16.5 12 14.1 12 11.2C12 7.5 7 1.5 7 1.5Z"
@@ -162,11 +162,11 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               />
             </svg>
           </div>
-          <div className="mt-2">
-            <div className="text-[10px] font-medium tracking-[0.09em] text-slate-400 uppercase">
+          <div className="mt-2 compact-landscape:mt-0.5">
+            <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.09em] text-slate-400 uppercase">
               PRECIPITATION
             </div>
-            <div className="mt-0.5 font-display text-lg font-semibold text-white tabular-nums">
+            <div className="mt-0.5 font-display text-lg compact-landscape:text-sm font-semibold text-white tabular-nums">
               {current.precipChance}%
             </div>
           </div>
@@ -177,9 +177,12 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           data-testid="metric-card-aqi"
           entranceDelay={0.23}
           maxTiltDeg={7}
-          className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px] sm:min-h-[118px] transition-colors"
+          className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 compact-landscape:p-1.5 flex flex-col justify-between min-h-[96px] sm:min-h-[118px] compact-landscape:min-h-0 transition-colors"
         >
-          <div className="relative w-7 h-7 flex items-center justify-center" aria-hidden="true">
+          <div
+            className="relative w-7 h-7 compact-landscape:hidden flex items-center justify-center"
+            aria-hidden="true"
+          >
             <span
               className="w-6 h-6 rounded-full opacity-30 blur-[3px] absolute"
               style={{ backgroundColor: aqiGlowColor }}
@@ -191,13 +194,15 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               }}
             />
           </div>
-          <div className="mt-2">
-            <div className="text-[10px] font-medium tracking-[0.09em] text-slate-400 uppercase">
+          <div className="mt-2 compact-landscape:mt-0.5">
+            <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.09em] text-slate-400 uppercase">
               AIR QUALITY
             </div>
-            <div className="mt-0.5 font-display text-lg font-semibold text-white tabular-nums whitespace-nowrap">
+            <div className="mt-0.5 font-display text-lg compact-landscape:text-sm font-semibold text-white tabular-nums whitespace-nowrap">
               {current.airQuality}{' '}
-              <span className="text-sm font-normal text-slate-300">· {aqi.label}</span>
+              <span className="text-sm compact-landscape:text-[10px] font-normal text-slate-300">
+                · {aqi.label}
+              </span>
             </div>
           </div>
         </TiltCard>
@@ -207,9 +212,14 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           data-testid="metric-card-uv"
           entranceDelay={0.29}
           maxTiltDeg={7}
-          className="col-span-2 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 flex flex-row-reverse sm:flex-col items-center sm:items-stretch justify-between sm:min-h-[118px] transition-colors"
+          className="col-span-2 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 compact-landscape:p-1.5 flex flex-row-reverse sm:flex-col compact-landscape:flex-row items-center sm:items-stretch justify-between sm:min-h-[118px] compact-landscape:min-h-0 transition-colors"
         >
-          <svg viewBox="0 0 28 28" fill="none" className="w-6 h-6 shrink-0" aria-hidden="true">
+          <svg
+            viewBox="0 0 28 28"
+            fill="none"
+            className="w-6 h-6 compact-landscape:hidden shrink-0"
+            aria-hidden="true"
+          >
             <circle cx="14" cy="14" r="5.2" stroke="#F6C86E" strokeWidth="1.8" />
             {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
               <line
@@ -225,13 +235,15 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               />
             ))}
           </svg>
-          <div className="sm:mt-2">
-            <div className="text-[10px] font-medium tracking-[0.09em] text-slate-400 uppercase">
+          <div className="sm:mt-2 compact-landscape:mt-0">
+            <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.09em] text-slate-400 uppercase">
               UV INDEX
             </div>
-            <div className="mt-0.5 font-display text-lg font-semibold text-white tabular-nums whitespace-nowrap">
+            <div className="mt-0.5 font-display text-lg compact-landscape:text-sm font-semibold text-white tabular-nums whitespace-nowrap">
               {current.uvIndex}{' '}
-              <span className="text-sm font-normal text-slate-300">· {uv.label}</span>
+              <span className="text-sm compact-landscape:text-[10px] font-normal text-slate-300">
+                · {uv.label}
+              </span>
             </div>
           </div>
         </TiltCard>

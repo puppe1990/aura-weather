@@ -22,11 +22,11 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
       entranceDelay={0.08}
       maxTiltDeg={3.5}
       scaleOnHover={1.01}
-      className="rounded-2xl bg-white/[0.04] hover:border-white/18 border border-white/10 p-4 sm:p-5 transition-colors"
+      className="rounded-2xl bg-white/[0.04] hover:border-white/18 border border-white/10 p-4 sm:p-5 compact-landscape:p-2 compact-landscape:rounded-xl transition-colors"
     >
       <h2
         id="seven-day-heading"
-        className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase mb-2.5"
+        className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase mb-2.5 compact-landscape:mb-1 compact-landscape:text-[9px]"
       >
         7-DAY OUTLOOK
       </h2>
@@ -46,7 +46,7 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 delay: 0.12 + idx * 0.045,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="py-1"
+              className="py-1 compact-landscape:py-0"
             >
               <motion.button
                 type="button"
@@ -56,22 +56,25 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 onClick={() =>
                   setExpandedDay((curr) => (curr === day.dayLabel ? null : day.dayLabel))
                 }
-                className="w-full py-2.5 sm:py-2 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_1fr] sm:grid-cols-[84px_26px_68px_1fr] items-center gap-1.5 text-left"
+                className="w-full py-2.5 sm:py-2 compact-landscape:py-0 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_1fr] sm:grid-cols-[84px_26px_68px_1fr] compact-landscape:grid-cols-[58px_18px_54px_1fr] items-center gap-1.5 compact-landscape:gap-1 text-left"
               >
-                <span className="text-[12px] sm:text-[12.5px] font-medium text-slate-200 whitespace-nowrap">
+                <span className="text-[12px] sm:text-[12.5px] compact-landscape:text-[10px] font-medium text-slate-200 whitespace-nowrap">
                   {day.dayLabel}
                 </span>
                 <span className="flex items-center justify-center">
-                  <MiniWeatherIcon condition={day.condition} className="w-5.5 h-5.5" />
+                  <MiniWeatherIcon
+                    condition={day.condition}
+                    className="w-5.5 h-5.5 compact-landscape:w-4 compact-landscape:h-4"
+                  />
                 </span>
                 <span
                   data-testid="daily-temp-range"
-                  className="text-[12px] sm:text-[12.5px] font-medium text-white tabular-nums whitespace-nowrap"
+                  className="text-[12px] sm:text-[12.5px] compact-landscape:text-[10px] font-medium text-white tabular-nums whitespace-nowrap"
                 >
                   {formatTemp(day.highC, unit)}
                   <span className="text-slate-400"> / {formatTemp(day.lowC, unit)}</span>
                 </span>
-                <span className="text-[11.5px] sm:text-[12px] text-slate-300 text-right truncate">
+                <span className="text-[11.5px] sm:text-[12px] compact-landscape:text-[9px] text-slate-300 text-right truncate">
                   {day.conditionText}
                 </span>
               </motion.button>

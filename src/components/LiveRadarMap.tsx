@@ -38,7 +38,7 @@ function RadarViewport({
       className={`relative w-full overflow-hidden rounded-xl border border-white/12 bg-[#111B2E] ${
         large
           ? 'h-[320px] sm:h-[420px]'
-          : 'h-[165px] md:flex-1 md:min-h-[175px] lg:flex-none lg:h-[155px]'
+          : 'h-[165px] md:flex-1 md:min-h-[175px] lg:flex-none lg:h-[155px] compact-landscape:h-[64px] compact-landscape:min-h-0 compact-landscape:flex-none tiny-landscape:h-[48px]'
       }`}
     >
       <svg
@@ -194,12 +194,12 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
     <>
       <section
         aria-labelledby="radar-heading"
-        className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5 flex flex-col"
+        className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5 compact-landscape:p-2 compact-landscape:rounded-xl flex flex-col"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 compact-landscape:mb-1">
           <h2
             id="radar-heading"
-            className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase whitespace-nowrap shrink-0"
+            className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase whitespace-nowrap shrink-0 compact-landscape:text-[9px]"
           >
             LIVE RADAR MAP
           </h2>
@@ -210,7 +210,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
                 key={key}
                 type="button"
                 onClick={() => setLayer(key)}
-                className={`px-2 py-1 sm:px-1.5 sm:py-0.5 rounded text-[11px] sm:text-[10px] font-medium transition-colors ${
+                className={`px-2 py-1 sm:px-1.5 sm:py-0.5 compact-landscape:px-1 compact-landscape:py-0 tiny-landscape:hidden rounded text-[11px] sm:text-[10px] compact-landscape:text-[8px] font-medium transition-colors ${
                   layer === key ? 'bg-white/16 text-white' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -221,21 +221,21 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
               type="button"
               aria-label={isPlaying ? 'Pause radar animation' : 'Play radar animation'}
               onClick={() => setIsPlaying((p) => !p)}
-              className="w-7 h-7 sm:w-6 sm:h-6 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              className="w-7 h-7 sm:w-6 sm:h-6 compact-landscape:w-5 compact-landscape:h-5 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
               {isPlaying ? (
-                <Pause className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+                <Pause className="w-3.5 h-3.5 sm:w-3 sm:h-3 compact-landscape:w-2.5 compact-landscape:h-2.5" />
               ) : (
-                <Play className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+                <Play className="w-3.5 h-3.5 sm:w-3 sm:h-3 compact-landscape:w-2.5 compact-landscape:h-2.5" />
               )}
             </button>
             <button
               type="button"
               aria-label="Expand radar map"
               onClick={() => setModalOpen(true)}
-              className="w-7 h-7 sm:w-6 sm:h-6 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+              className="w-7 h-7 sm:w-6 sm:h-6 compact-landscape:w-5 compact-landscape:h-5 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
-              <Maximize2 className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+              <Maximize2 className="w-3.5 h-3.5 sm:w-3 sm:h-3 compact-landscape:w-2.5 compact-landscape:h-2.5" />
             </button>
           </div>
         </div>
