@@ -14,9 +14,10 @@ import { MiniWeatherIcon } from './WeatherIcons'
 interface SevenDayOutlookProps {
   daily: DailyOutlook[]
   unit: TemperatureUnit
+  dense?: boolean
 }
 
-export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
+export function SevenDayOutlook({ daily, unit, dense = false }: SevenDayOutlookProps) {
   const { t, i18n } = useTranslation()
   const language: AppLanguage = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
   const [expandedDay, setExpandedDay] = useState<string | null>(null)
@@ -30,7 +31,9 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
       entranceDelay={0.08}
       maxTiltDeg={3.5}
       scaleOnHover={1.01}
-      className="rounded-2xl bg-white/[0.04] hover:border-white/18 border border-white/10 p-4 sm:p-5 compact-landscape:p-2 compact-landscape:rounded-xl transition-colors"
+      className={`rounded-2xl bg-white/[0.04] hover:border-white/18 border border-white/10 compact-landscape:rounded-xl transition-colors ${
+        dense ? 'p-3' : 'p-4 sm:p-5 compact-landscape:p-2'
+      }`}
     >
       <h2
         id="seven-day-heading"
@@ -54,7 +57,7 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 delay: 0.12 + idx * 0.045,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="py-1 compact-landscape:py-0"
+              className={`${dense ? 'py-0' : 'py-1'} compact-landscape:py-0`}
             >
               <motion.button
                 type="button"
@@ -64,7 +67,7 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 onClick={() =>
                   setExpandedDay((curr) => (curr === day.dayLabel ? null : day.dayLabel))
                 }
-                className="w-full py-2.5 sm:py-2 compact-landscape:py-0 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_minmax(0,1fr)] sm:grid-cols-[84px_26px_68px_minmax(0,1fr)] compact-landscape:grid-cols-[64px_18px_minmax(0,1fr)] items-center gap-1.5 compact-landscape:gap-1 text-left"
+                className={`w-full ${dense ? 'py-0.5' : 'py-2.5 sm:py-2'} compact-landscape:py-0 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_minmax(0,1fr)] sm:grid-cols-[84px_26px_68px_minmax(0,1fr)] compact-landscape:grid-cols-[64px_18px_minmax(0,1fr)] items-center gap-1.5 compact-landscape:gap-1 text-left`}
               >
                 <span className="text-[12px] sm:text-[12.5px] compact-landscape:text-[9px] font-medium text-slate-200 whitespace-nowrap">
                   {translateDayLabel(day.dayLabel, language)}

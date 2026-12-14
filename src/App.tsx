@@ -237,11 +237,12 @@ export default function App() {
   const visibleColumns = [showLeftColumn, showCenterColumn, showRightColumn].filter(Boolean).length
   const gridColumnsClass =
     visibleColumns === 3
-      ? 'lg:grid-cols-[280px_minmax(0,1fr)_335px] xl:grid-cols-[310px_minmax(0,1fr)_365px] compact-landscape:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.7fr)_minmax(170px,1.05fr)]'
+      ? 'lg:grid-cols-[minmax(220px,280px)_minmax(340px,1fr)_minmax(260px,335px)] xl:grid-cols-[minmax(240px,310px)_minmax(340px,1fr)_minmax(280px,365px)] compact-landscape:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.7fr)_minmax(170px,1.05fr)]'
       : visibleColumns === 2
         ? 'lg:grid-cols-[minmax(240px,0.9fr)_minmax(0,2fr)] compact-landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'
         : 'lg:grid-cols-1 compact-landscape:grid-cols-1'
   const rightColumnClass = showOutlook && showRadar ? 'md:grid-cols-2' : 'md:grid-cols-1'
+  const fontBoosted = fontScale > 1
 
   const clock = useMemo(
     () => getCityLocalTime(activeCity.timezoneOffsetMinutes, clockMs, language),
@@ -263,7 +264,11 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen w-full relative overflow-x-hidden bg-[#0E1526] text-slate-100 flex items-center justify-center p-2.5 sm:p-5 lg:p-8 compact-landscape:p-1">
+      <div
+        className={`min-h-screen w-full relative overflow-x-hidden bg-[#0E1526] text-slate-100 flex items-center justify-center compact-landscape:p-1 ${
+          fontBoosted ? 'p-2 sm:p-3 lg:p-3' : 'p-2.5 sm:p-5 lg:p-8'
+        }`}
+      >
         {/* Outer Atmospheric Sky Backdrop */}
         <div
           aria-hidden="true"
@@ -333,9 +338,9 @@ export default function App() {
 
           {/* Dashboard Responsive Bento Grid: Mobile (1-col) -> Tablet (md 2-col split) -> Desktop (lg/xl 3-col) */}
           <div
-            className={`relative z-10 grid grid-cols-1 ${gridColumnsClass} gap-5 sm:gap-6 compact-landscape:gap-2 p-4 sm:p-6 lg:p-7 compact-landscape:p-2 transition-opacity duration-200 ${
-              isLoadingCity ? 'opacity-70' : 'opacity-100'
-            }`}
+            className={`relative z-10 grid grid-cols-1 ${gridColumnsClass} compact-landscape:gap-2 compact-landscape:p-2 transition-opacity duration-200 ${
+              fontBoosted ? 'gap-4 p-3 sm:p-4 lg:p-4' : 'gap-5 p-4 sm:gap-6 sm:p-6 lg:p-7'
+            } ${isLoadingCity ? 'opacity-70' : 'opacity-100'}`}
           >
             {/* Left Hero Column (on tablet md: horizontal spotlight; on desktop lg: tall left column) */}
             {showLeftColumn && (
@@ -353,9 +358,11 @@ export default function App() {
                 {/* Volumetric Weather Illustration + Current Temperature */}
                 {showCurrent && (
                   <div className="flex flex-col items-center lg:items-stretch justify-between flex-1 w-full compact-landscape:flex-none compact-landscape:justify-start">
-                    <div className="w-full flex justify-center my-1 sm:my-3 lg:my-4 compact-landscape:hidden">
-                      <HeroWeatherIllustration condition={activeCity.current.condition} />
-                    </div>
+                    {!fontBoosted && (
+                      <div className="w-full flex justify-center my-1 sm:my-3 lg:my-4 compact-landscape:hidden">
+                        <HeroWeatherIllustration condition={activeCity.current.condition} />
+                      </div>
+                    )}
 
                     <div className="w-full px-1 sm:px-3 text-center md:text-left compact-landscape:text-center">
                       <div className="flex items-center justify-center md:justify-start compact-landscape:flex-col compact-landscape:justify-center gap-3.5 sm:gap-4 compact-landscape:gap-0.5">
@@ -416,7 +423,7 @@ export default function App() {
             {showRightColumn && (
               <div
                 className={`grid grid-cols-1 ${rightColumnClass} lg:grid-cols-1 compact-landscape:grid-cols-1 gap-5 compact-landscape:gap-2 lg:justify-between ${
-                  showOutlook && showRadar ? '' : 'compact-landscape:content-center'
+                  showOutlook && showRadar ? '' : 'content-start compact-landscape:content-center'
                 }`}
               >
                 {showOutlook && (
@@ -424,6 +431,7 @@ export default function App() {
                     key={`daily-${activeCity.id}`}
                     daily={activeCity.daily}
                     unit={unit}
+                    dense={fontBoosted}
                   />
                 )}
                 {showRadar && <LiveRadarMap city={activeCity} />}
