@@ -58,6 +58,7 @@ export function HeroWeatherIllustration({ condition }: { condition: WeatherCondi
   const showRain =
     condition === 'light-rain-night' ||
     condition === 'rainy' ||
+    condition === 'drizzle' ||
     condition === 'scattered-showers' ||
     condition === 'thunderstorms'
   const showLightning = condition === 'thunderstorms'
@@ -307,6 +308,7 @@ export function MiniWeatherIcon({
       )
 
     case 'light-rain-night':
+    case 'drizzle':
     case 'rainy':
     case 'scattered-showers':
     default:

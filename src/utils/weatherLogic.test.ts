@@ -161,3 +161,45 @@ test('compass direction and Open-Meteo normalization', () => {
   assert.equal(normalized.daily[0].conditionText, 'Partly Cloudy')
   assert.equal(normalized.daily[1].conditionText, 'Rainy')
 })
+
+test('rain codes without measurable precipitation describe the sky, not rain', () => {
+  const city = { id: 'test-br', name: 'Test', countryCode: 'BR', latitude: 0, longitude: 0 }
+  const base = {
+    utc_offset_seconds: 0,
+    current: {
+      temperature_2m: 24,
+      apparent_temperature: 25,
+      relative_humidity_2m: 70,
+      precipitation_probability: 20,
+      precipitation: 0.03,
+      cloud_cover: 81,
+      weather_code: 51,
+      wind_speed_10m: 10,
+      wind_direction_10m: 180,
+      is_day: 1,
+      uv_index: 5,
+    },
+    hourly: {
+      time: ['2026-12-14T13:00'],
+      temperature_2m: [24],
+      precipitation_probability: [20],
+      weather_code: [51],
+    },
+    daily: {
+      time: ['2026-12-14'],
+      weather_code: [51],
+      temperature_2m_max: [28],
+      temperature_2m_min: [19],
+    },
+  }
+
+  const dry = normalizeOpenMeteoResponse(city, base)
+  assert.equal(dry.current.condition, 'cloudy')
+  assert.equal(dry.current.conditionText, 'Overcast')
+
+  const raining = normalizeOpenMeteoResponse(city, {
+    ...base,
+    current: { ...base.current, precipitation: 0.5 },
+  })
+  assert.equal(raining.current.condition, 'drizzle')
+})

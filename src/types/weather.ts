@@ -8,6 +8,7 @@ export type WeatherCondition =
   | 'sunny'
   | 'mostly-sunny'
   | 'rainy'
+  | 'drizzle'
   | 'scattered-showers'
   | 'thunderstorms'
   | 'cloudy'

@@ -285,7 +285,10 @@ export function mapWmoCodeToCondition(
   if (code === 3 || code === 45 || code === 48) {
     return { condition: 'cloudy', text: code >= 45 ? 'Misty Clouds' : 'Overcast' }
   }
-  if ((code >= 51 && code <= 57) || (code >= 80 && code <= 82)) {
+  if (code >= 51 && code <= 57) {
+    return { condition: 'drizzle', text: 'Drizzle' }
+  }
+  if (code >= 80 && code <= 82) {
     return isDay
       ? { condition: 'scattered-showers', text: 'Scattered Showers' }
       : { condition: 'light-rain-night', text: 'Light Rain Shower' }
@@ -315,6 +318,8 @@ export interface OpenMeteoRawPayload {
     apparent_temperature: number
     relative_humidity_2m: number
     precipitation_probability?: number
+    precipitation?: number
+    cloud_cover?: number
     weather_code: number
     wind_speed_10m: number
     wind_direction_10m: number
@@ -343,6 +348,28 @@ export interface OpenMeteoRawPayload {
   }
 }
 
+function conditionFromCloudCover(
+  cloudCover: number | undefined,
+  isDay: boolean,
+): { condition: WeatherCondition; text: string } {
+  const cover = cloudCover ?? 50
+  if (cover >= 80) {
+    return { condition: 'cloudy', text: 'Overcast' }
+  }
+  if (cover >= 40) {
+    return isDay
+      ? { condition: 'partly-cloudy-day', text: 'Partly Cloudy' }
+      : { condition: 'partly-cloudy-night', text: 'Partly Cloudy' }
+  }
+  return isDay
+    ? { condition: 'mostly-sunny', text: 'Mostly Sunny' }
+    : { condition: 'clear-night', text: 'Clear Night' }
+}
+
+function isPrecipitationCode(code: number): boolean {
+  return (code >= 51 && code <= 67) || (code >= 80 && code <= 86) || code >= 95
+}
+
 export function normalizeOpenMeteoResponse(
   city: CitySearchResult,
   payload: OpenMeteoRawPayload,
@@ -353,6 +380,13 @@ export function normalizeOpenMeteoResponse(
     payload.current.weather_code,
     payload.current.is_day === 1,
   )
+  // A rain/drizzle weather code with no measurable precipitation in the point is
+  // just the model's sky state; describe the sky instead of claiming it rains now.
+  const hasRainNow = (payload.current.precipitation ?? 0) >= 0.1
+  const currentCondition =
+    isPrecipitationCode(payload.current.weather_code) && !hasRainNow
+      ? conditionFromCloudCover(payload.current.cloud_cover, payload.current.is_day === 1)
+      : currentMapped
 
   // Anchor the hourly window on the provider's own "now" when available; this
   // keeps the forecast consistent even if the device clock is skewed.
@@ -411,12 +445,17 @@ export function normalizeOpenMeteoResponse(
 
   const currentPrecip = payload.current.precipitation_probability ?? hourly[0]?.precipChance ?? 15
 
+  const isClearNow =
+    currentCondition.condition === 'sunny' ||
+    currentCondition.condition === 'mostly-sunny' ||
+    currentCondition.condition === 'clear-night'
+
   const summaryNote =
     currentPrecip >= 50
       ? `Precipitation likely over the next several hours (${currentPrecip}% chance)`
-      : currentMapped.text === 'Sunny' || currentMapped.text === 'Clear Night'
+      : isClearNow
         ? `Clear skies expected with calm conditions through the period`
-        : `${currentMapped.text} conditions continuing with gentle ${degreesToCompass(payload.current.wind_direction_10m)} winds`
+        : `${currentCondition.text} conditions continuing with gentle ${degreesToCompass(payload.current.wind_direction_10m)} winds`
 
   const alerts =
     currentPrecip >= 60
@@ -442,8 +481,8 @@ export function normalizeOpenMeteoResponse(
     current: {
       tempC: Math.round(payload.current.temperature_2m),
       feelsLikeC: Math.round(payload.current.apparent_temperature),
-      condition: currentMapped.condition,
-      conditionText: currentMapped.text,
+      condition: currentCondition.condition,
+      conditionText: currentCondition.text,
       summaryNote,
       humidity: Math.round(payload.current.relative_humidity_2m),
       windKmh: Math.round(payload.current.wind_speed_10m),
