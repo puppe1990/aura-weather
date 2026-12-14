@@ -160,7 +160,7 @@ async function fetchAirQuality(latitude: number, longitude: number): Promise<num
 async function fetchLiveWeather(selection: CitySearchResult): Promise<CityWeather | null> {
   const forecastUrl =
     `https://api.open-meteo.com/v1/forecast?latitude=${selection.latitude}&longitude=${selection.longitude}` +
-    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,is_day,uv_index` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,cloud_cover,weather_code,wind_speed_10m,wind_direction_10m,is_day,uv_index` +
     `&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m,is_day` +
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,sunrise,sunset` +
     `&timezone=auto&forecast_days=7`
