@@ -1,0 +1,320 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Bell, Check, MapPin, Plus, Search, User, X } from 'lucide-react';
+import type { CitySearchResult, CityWeather, TemperatureUnit } from '../types/weather';
+import type { FormattedClock } from '../utils/weatherLogic';
+import { formatTemp } from '../utils/weatherLogic';
+import { AuraBrandOrb } from './WeatherIcons';
+
+interface HeaderProps {
+  city: CityWeather;
+  clock: FormattedClock;
+  unit: TemperatureUnit;
+  onToggleUnit: () => void;
+  searchQuery: string;
+  onSearchQueryChange: (value: string) => void;
+  searchResults: CitySearchResult[];
+  isSearching: boolean;
+  onSelectCity: (result: CitySearchResult) => void;
+  savedCities: CityWeather[];
+  onToggleSaveCurrent: () => void;
+  isCurrentSaved: boolean;
+}
+
+export function Header({
+  city,
+  clock,
+  unit,
+  onToggleUnit,
+  searchQuery,
+  onSearchQueryChange,
+  searchResults,
+  isSearching,
+  onSelectCity,
+  savedCities,
+  onToggleSaveCurrent,
+  isCurrentSaved,
+}: HeaderProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [savedOpen, setSavedOpen] = useState(false);
+
+  const searchWrapRef = useRef<HTMLDivElement>(null);
+  const alertsWrapRef = useRef<HTMLDivElement>(null);
+  const savedWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (searchWrapRef.current && !searchWrapRef.current.contains(target)) {
+        setSearchOpen(false);
+      }
+      if (alertsWrapRef.current && !alertsWrapRef.current.contains(target)) {
+        setAlertsOpen(false);
+      }
+      if (savedWrapRef.current && !savedWrapRef.current.contains(target)) {
+        setSavedOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && searchResults.length > 0) {
+      e.preventDefault();
+      onSelectCity(searchResults[0]);
+      setSearchOpen(false);
+    } else if (e.key === 'Escape') {
+      setSearchOpen(false);
+    }
+  };
+
+  return (
+    <header className="relative z-30 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-7 py-3.5 sm:py-4 border-b border-white/10">
+      {/* Brand + Active Location & Date */}
+      <div className="flex items-center gap-3 min-w-0">
+        <AuraBrandOrb className="w-8 h-8 shrink-0" />
+        <div className="min-w-0">
+          <div className="font-display text-sm sm:text-[15px] font-semibold tracking-[0.08em] text-white uppercase whitespace-nowrap">
+            AURA WEATHER
+          </div>
+          <div
+            data-testid="active-location"
+            className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.06em] text-slate-300/80 uppercase truncate"
+          >
+            <MapPin className="w-3 h-3 text-slate-300/80 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {city.name.toUpperCase()}, {city.countryCode} · {clock.dateLabel}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Right controls: Search + Alerts + Saved Locations + Unit Toggle */}
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* City Search Input & Dropdown */}
+        <div ref={searchWrapRef} className="relative flex-1 sm:flex-initial min-w-0">
+          <div className="relative flex items-center">
+            <Search
+              className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(e) => {
+                onSearchQueryChange(e.target.value);
+                setSearchOpen(true);
+              }}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search city..."
+              aria-label="Search city"
+              className="w-full sm:w-[215px] h-10 sm:h-9 pl-8.5 pr-7 rounded-lg bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.11] border border-white/12 focus:border-sky-300/40 text-xs text-slate-100 placeholder:text-slate-400 outline-none transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Clear city search"
+                onClick={() => {
+                  onSearchQueryChange('');
+                  setSearchOpen(true);
+                }}
+                className="absolute right-2 text-slate-400 hover:text-slate-200 p-0.5"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {searchOpen && (
+            <div
+              role="listbox"
+              aria-label="City search results"
+              className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[calc(100vw-2.75rem)] max-w-[320px] sm:w-[268px] rounded-xl bg-[#161F34]/95 backdrop-blur-xl border border-white/14 shadow-2xl overflow-hidden z-40"
+            >
+              <div className="px-3 py-2 border-b border-white/8 text-[10px] font-medium tracking-[0.08em] text-slate-400 uppercase flex items-center justify-between">
+                <span>{searchQuery.trim() ? 'Matching Locations' : 'Featured Cities'}</span>
+                {isSearching && <span className="text-sky-300">Searching…</span>}
+              </div>
+              {searchResults.length === 0 ? (
+                <div className="px-3.5 py-4 text-xs text-slate-400 text-center">
+                  No cities matched “{searchQuery}”.
+                </div>
+              ) : (
+                <ul className="max-h-60 overflow-y-auto aura-scroll py-1">
+                  {searchResults.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectCity(item);
+                          setSearchOpen(false);
+                        }}
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 sm:py-2 text-left text-xs text-slate-200 hover:bg-white/10 transition-colors"
+                      >
+                        <span className="truncate font-medium">
+                          {item.name}, {item.countryCode}
+                        </span>
+                        {item.admin1 && (
+                          <span className="text-[11px] text-slate-400 truncate ml-2 max-w-[100px]">
+                            {item.admin1}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Weather Alerts Popover */}
+        <div ref={alertsWrapRef} className="relative">
+          <button
+            type="button"
+            aria-label="Weather alerts"
+            aria-expanded={alertsOpen}
+            onClick={() => {
+              setAlertsOpen((v) => !v);
+              setSavedOpen(false);
+            }}
+            className="relative flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition-colors"
+          >
+            <Bell className="w-4 h-4" />
+            {city.alerts.length > 0 && (
+              <span className="sr-only">{city.alerts.length} active weather alerts</span>
+            )}
+          </button>
+
+          {alertsOpen && (
+            <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[120px] sm:top-auto sm:mt-2 sm:w-[285px] rounded-xl bg-[#161F34]/95 backdrop-blur-xl border border-white/14 shadow-2xl p-3.5 z-40">
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                <h3 className="text-xs font-semibold tracking-wide text-white uppercase">
+                  Weather Advisories
+                </h3>
+                <span className="text-[11px] text-slate-400 tabular-nums">
+                  {city.alerts.length} active
+                </span>
+              </div>
+              {city.alerts.length === 0 ? (
+                <p className="py-4 text-xs text-slate-400 text-center">
+                  No active weather advisories for {city.name}.
+                </p>
+              ) : (
+                <div className="mt-2.5 space-y-2.5">
+                  {city.alerts.map((alert) => (
+                    <div
+                      key={alert.id}
+                      className="rounded-lg bg-white/[0.05] border border-white/10 p-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-amber-200">{alert.title}</span>
+                        <span className="text-[10px] text-slate-400 uppercase">{alert.severity}</span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-slate-400">{alert.timeframe}</div>
+                      <p className="mt-1 text-xs text-slate-200/90 leading-relaxed">
+                        {alert.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Saved Locations / Profile Switcher */}
+        <div ref={savedWrapRef} className="relative">
+          <button
+            type="button"
+            aria-label="Saved locations"
+            aria-expanded={savedOpen}
+            onClick={() => {
+              setSavedOpen((v) => !v);
+              setAlertsOpen(false);
+            }}
+            className="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-slate-200/90 hover:bg-white text-slate-800 border border-white/25 transition-colors overflow-hidden"
+          >
+            <User className="w-4.5 h-4.5" />
+          </button>
+
+          {savedOpen && (
+            <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[120px] sm:top-auto sm:mt-2 sm:w-[265px] rounded-xl bg-[#161F34]/95 backdrop-blur-xl border border-white/14 shadow-2xl p-3.5 z-40">
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                <h3 className="text-xs font-semibold tracking-wide text-white uppercase">
+                  Saved Locations
+                </h3>
+                <button
+                  type="button"
+                  onClick={onToggleSaveCurrent}
+                  className="flex items-center gap-1 text-[11px] font-medium text-sky-300 hover:text-sky-200"
+                >
+                  {isCurrentSaved ? (
+                    <>
+                      <Check className="w-3 h-3" /> Saved
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-3 h-3" /> Pin {city.name}
+                    </>
+                  )}
+                </button>
+              </div>
+              <ul className="mt-2 space-y-1 max-h-56 overflow-y-auto aura-scroll">
+                {savedCities.map((saved) => {
+                  const isActive = saved.id === city.id;
+                  return (
+                    <li key={saved.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectCity({
+                            id: saved.id,
+                            name: saved.name,
+                            countryCode: saved.countryCode,
+                            admin1: saved.regionLabel,
+                            latitude: saved.latitude,
+                            longitude: saved.longitude,
+                            timezoneOffsetMinutes: saved.timezoneOffsetMinutes,
+                          });
+                          setSavedOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-2.5 py-2.5 sm:py-2 rounded-lg text-xs transition-colors ${
+                          isActive
+                            ? 'bg-white/12 text-white font-medium'
+                            : 'text-slate-300 hover:bg-white/[0.06]'
+                        }`}
+                      >
+                        <span className="truncate">
+                          {saved.name}, {saved.countryCode}
+                        </span>
+                        <span className="tabular-nums text-slate-200">
+                          {formatTemp(saved.current.tempC, unit, true)}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {/* Temperature Unit Toggle */}
+        <button
+          type="button"
+          onClick={onToggleUnit}
+          aria-label={`Switch temperature unit, currently ${unit === 'C' ? 'Celsius' : 'Fahrenheit'}`}
+          data-testid="unit-toggle"
+          className="h-10 sm:h-9 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-xs font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
+        >
+          <span className={unit === 'C' ? 'text-white font-semibold' : 'text-slate-400'}>°C</span>
+          <span className="text-slate-500">/</span>
+          <span className={unit === 'F' ? 'text-white font-semibold' : 'text-slate-400'}>°F</span>
+        </button>
+      </div>
+    </header>
+  );
+}
