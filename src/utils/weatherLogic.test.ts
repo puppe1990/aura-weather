@@ -1,6 +1,6 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { PRESET_CITIES } from '../data/cities';
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { PRESET_CITIES } from '../data/cities'
 import {
   convertTemp,
   convertWindSpeed,
@@ -13,72 +13,72 @@ import {
   normalizeOpenMeteoResponse,
   paginateHourly,
   searchLocalCities,
-} from './weatherLogic';
+} from './weatherLogic'
 
 test('temperature conversions between Celsius and Fahrenheit', () => {
-  assert.equal(convertTemp(21, 'C'), 21);
-  assert.equal(convertTemp(21, 'F'), 70);
-  assert.equal(convertTemp(0, 'F'), 32);
-  assert.equal(formatTemp(21, 'C', true), '21°C');
-  assert.equal(formatTemp(21, 'F', true), '70°F');
-});
+  assert.equal(convertTemp(21, 'C'), 21)
+  assert.equal(convertTemp(21, 'F'), 70)
+  assert.equal(convertTemp(0, 'F'), 32)
+  assert.equal(formatTemp(21, 'C', true), '21°C')
+  assert.equal(formatTemp(21, 'F', true), '70°F')
+})
 
 test('wind speed conversion scales km/h to mph when unit is F', () => {
-  assert.deepEqual(convertWindSpeed(12, 'C'), { value: 12, label: 'km/h' });
-  assert.deepEqual(convertWindSpeed(12, 'F'), { value: 7, label: 'mph' });
-});
+  assert.deepEqual(convertWindSpeed(12, 'C'), { value: 12, label: 'km/h' })
+  assert.deepEqual(convertWindSpeed(12, 'F'), { value: 7, label: 'mph' })
+})
 
 test('GMT offset and city local time formatting', () => {
-  assert.equal(formatGmtOffset(-180), 'GMT -3');
-  assert.equal(formatGmtOffset(0), 'GMT +0');
-  assert.equal(formatGmtOffset(540), 'GMT +9');
-  assert.equal(formatGmtOffset(330), 'GMT +5:30');
+  assert.equal(formatGmtOffset(-180), 'GMT -3')
+  assert.equal(formatGmtOffset(0), 'GMT +0')
+  assert.equal(formatGmtOffset(540), 'GMT +9')
+  assert.equal(formatGmtOffset(330), 'GMT +5:30')
 
   // 2026-12-14T01:42:00Z shifted by -180m = 2026-12-13 10:42 PM
-  const utcMs = Date.UTC(2026, 11, 14, 1, 42, 0);
-  const clock = getCityLocalTime(-180, utcMs);
-  assert.equal(clock.time, '10:42');
-  assert.equal(clock.period, 'PM');
-  assert.equal(clock.gmtLabel, 'GMT -3');
-  assert.equal(clock.dateLabel, 'SUNDAY, DEC 13');
-});
+  const utcMs = Date.UTC(2026, 11, 14, 1, 42, 0)
+  const clock = getCityLocalTime(-180, utcMs)
+  assert.equal(clock.time, '10:42')
+  assert.equal(clock.period, 'PM')
+  assert.equal(clock.gmtLabel, 'GMT -3')
+  assert.equal(clock.dateLabel, 'SUNDAY, DEC 13')
+})
 
 test('hourly forecast pagination clamps start index cleanly', () => {
-  const spHourly = PRESET_CITIES[0].hourly;
-  const page1 = paginateHourly(spHourly, 0, 6);
-  assert.equal(page1.items.length, 6);
-  assert.equal(page1.items[0].timeLabel, '11 PM');
-  assert.equal(page1.clampedStart, 0);
+  const spHourly = PRESET_CITIES[0].hourly
+  const page1 = paginateHourly(spHourly, 0, 6)
+  assert.equal(page1.items.length, 6)
+  assert.equal(page1.items[0].timeLabel, '11 PM')
+  assert.equal(page1.clampedStart, 0)
 
-  const page2 = paginateHourly(spHourly, 4, 6);
-  assert.equal(page2.items[0].timeLabel, '3 AM');
+  const page2 = paginateHourly(spHourly, 4, 6)
+  assert.equal(page2.items[0].timeLabel, '3 AM')
 
-  const over = paginateHourly(spHourly, 999, 6);
-  assert.equal(over.clampedStart, spHourly.length - 6);
-});
+  const over = paginateHourly(spHourly, 999, 6)
+  assert.equal(over.clampedStart, spHourly.length - 6)
+})
 
 test('AQI and UV status categorization', () => {
-  assert.equal(getAqiStatus(42).label, 'Good');
-  assert.equal(getAqiStatus(78).label, 'Moderate');
-  assert.equal(getAqiStatus(135).label, 'Unhealthy');
+  assert.equal(getAqiStatus(42).label, 'Good')
+  assert.equal(getAqiStatus(78).label, 'Moderate')
+  assert.equal(getAqiStatus(135).label, 'Unhealthy')
 
-  assert.equal(getUvStatus(0).label, 'Low');
-  assert.equal(getUvStatus(4).label, 'Moderate');
-  assert.equal(getUvStatus(8).label, 'High');
-});
+  assert.equal(getUvStatus(0).label, 'Low')
+  assert.equal(getUvStatus(4).label, 'Moderate')
+  assert.equal(getUvStatus(8).label, 'High')
+})
 
 test('local city search matches name, country, and region', () => {
-  const tokyoMatches = searchLocalCities('tokyo', PRESET_CITIES);
-  assert.equal(tokyoMatches.length, 1);
-  assert.equal(tokyoMatches[0].countryCode, 'JP');
+  const tokyoMatches = searchLocalCities('tokyo', PRESET_CITIES)
+  assert.equal(tokyoMatches.length, 1)
+  assert.equal(tokyoMatches[0].countryCode, 'JP')
 
-  const brMatches = searchLocalCities('BR', PRESET_CITIES);
-  assert.equal(brMatches.length, 2);
-});
+  const brMatches = searchLocalCities('BR', PRESET_CITIES)
+  assert.equal(brMatches.length, 2)
+})
 
 test('compass direction and Open-Meteo normalization', () => {
-  assert.equal(degreesToCompass(135), 'SE');
-  assert.equal(degreesToCompass(315), 'NW');
+  assert.equal(degreesToCompass(135), 'SE')
+  assert.equal(degreesToCompass(315), 'NW')
 
   const normalized = normalizeOpenMeteoResponse(
     {
@@ -113,12 +113,12 @@ test('compass direction and Open-Meteo normalization', () => {
         temperature_2m_max: [10, 8],
         temperature_2m_min: [4, 2],
       },
-    }
-  );
+    },
+  )
 
-  assert.equal(normalized.name, 'Berlin');
-  assert.equal(normalized.current.tempC, 9);
-  assert.equal(normalized.current.windDirection, 'W');
-  assert.equal(normalized.daily.length, 1);
-  assert.equal(normalized.daily[0].conditionText, 'Rainy');
-});
+  assert.equal(normalized.name, 'Berlin')
+  assert.equal(normalized.current.tempC, 9)
+  assert.equal(normalized.current.windDirection, 'W')
+  assert.equal(normalized.daily.length, 1)
+  assert.equal(normalized.daily[0].conditionText, 'Rainy')
+})

@@ -1,26 +1,26 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import type { CityWeather, TemperatureUnit } from '../types/weather';
-import { convertWindSpeed, getAqiStatus, getUvStatus } from '../utils/weatherLogic';
-import { TiltCard } from './TiltCard';
+import React from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import type { CityWeather, TemperatureUnit } from '../types/weather'
+import { convertWindSpeed, getAqiStatus, getUvStatus } from '../utils/weatherLogic'
+import { TiltCard } from './TiltCard'
 
 interface WeatherMetricsProps {
-  current: CityWeather['current'];
-  unit: TemperatureUnit;
+  current: CityWeather['current']
+  unit: TemperatureUnit
 }
 
 export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const wind = convertWindSpeed(current.windKmh, unit);
-  const aqi = getAqiStatus(current.airQuality);
-  const uv = getUvStatus(current.uvIndex);
+  const prefersReducedMotion = useReducedMotion()
+  const wind = convertWindSpeed(current.windKmh, unit)
+  const aqi = getAqiStatus(current.airQuality)
+  const uv = getUvStatus(current.uvIndex)
 
-  const ringRadius = 21;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const humidityDash = (Math.min(100, Math.max(0, current.humidity)) / 100) * ringCircumference;
+  const ringRadius = 21
+  const ringCircumference = 2 * Math.PI * ringRadius
+  const humidityDash = (Math.min(100, Math.max(0, current.humidity)) / 100) * ringCircumference
 
   const aqiGlowColor =
-    aqi.tone === 'good' ? '#34D399' : aqi.tone === 'moderate' ? '#FBBF24' : '#F87171';
+    aqi.tone === 'good' ? '#34D399' : aqi.tone === 'moderate' ? '#FBBF24' : '#F87171'
 
   return (
     <motion.section
@@ -46,7 +46,11 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 px-3 sm:px-4 py-3 sm:py-4 flex items-center gap-2.5 sm:gap-3.5 transition-colors"
         >
           <div className="relative w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
-            <svg viewBox="0 0 52 52" className="w-10 h-10 sm:w-12 sm:h-12 -rotate-90" aria-hidden="true">
+            <svg
+              viewBox="0 0 52 52"
+              className="w-10 h-10 sm:w-12 sm:h-12 -rotate-90"
+              aria-hidden="true"
+            >
               <circle
                 cx="26"
                 cy="26"
@@ -63,7 +67,9 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
                 stroke="#85B6F5"
                 strokeWidth="4.5"
                 strokeLinecap="round"
-                initial={prefersReducedMotion ? false : { strokeDasharray: `0 ${ringCircumference}` }}
+                initial={
+                  prefersReducedMotion ? false : { strokeDasharray: `0 ${ringCircumference}` }
+                }
                 animate={{ strokeDasharray: `${humidityDash} ${ringCircumference}` }}
                 transition={{ duration: 0.75, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               />
@@ -231,5 +237,5 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
         </TiltCard>
       </div>
     </motion.section>
-  );
+  )
 }

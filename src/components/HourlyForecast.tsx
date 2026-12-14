@@ -1,30 +1,30 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { HourlyPoint, TemperatureUnit } from '../types/weather';
-import { formatTemp, paginateHourly } from '../utils/weatherLogic';
-import { DropletIcon, MiniWeatherIcon } from './WeatherIcons';
+import React, { useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { HourlyPoint, TemperatureUnit } from '../types/weather'
+import { formatTemp, paginateHourly } from '../utils/weatherLogic'
+import { DropletIcon, MiniWeatherIcon } from './WeatherIcons'
 
 interface HourlyForecastProps {
-  hourly: HourlyPoint[];
-  unit: TemperatureUnit;
+  hourly: HourlyPoint[]
+  unit: TemperatureUnit
 }
 
-const VISIBLE_SLOTS = 6;
+const VISIBLE_SLOTS = 6
 
 export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
-  const [startIndex, setStartIndex] = useState(0);
-  const [selectedSlotTime, setSelectedSlotTime] = useState<string | null>(null);
+  const [startIndex, setStartIndex] = useState(0)
+  const [selectedSlotTime, setSelectedSlotTime] = useState<string | null>(null)
 
-  const { items, clampedStart, maxStart } = paginateHourly(hourly, startIndex, VISIBLE_SLOTS);
-  const canPrev = clampedStart > 0;
-  const canNext = clampedStart < maxStart;
+  const { items, clampedStart, maxStart } = paginateHourly(hourly, startIndex, VISIBLE_SLOTS)
+  const canPrev = clampedStart > 0
+  const canNext = clampedStart < maxStart
 
   const progressWidthPct =
-    hourly.length > 0 ? Math.min(100, Math.round((VISIBLE_SLOTS / hourly.length) * 100)) : 100;
+    hourly.length > 0 ? Math.min(100, Math.round((VISIBLE_SLOTS / hourly.length) * 100)) : 100
   const progressLeftPct =
-    maxStart > 0 ? Math.round((clampedStart / maxStart) * (100 - progressWidthPct)) : 0;
+    maxStart > 0 ? Math.round((clampedStart / maxStart) * (100 - progressWidthPct)) : 0
 
-  const activePoint = items.find((h) => h.timeLabel === selectedSlotTime) || null;
+  const activePoint = items.find((h) => h.timeLabel === selectedSlotTime) || null
 
   return (
     <section aria-labelledby="hourly-forecast-heading" className="px-1">
@@ -60,7 +60,7 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
       {/* Hourly Grid */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {items.map((slot) => {
-          const isSelected = selectedSlotTime === slot.timeLabel;
+          const isSelected = selectedSlotTime === slot.timeLabel
           return (
             <button
               key={slot.timeLabel}
@@ -70,9 +70,7 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
               }
               aria-pressed={isSelected}
               className={`group flex flex-col items-center py-2.5 px-1 rounded-xl transition-colors text-center ${
-                isSelected
-                  ? 'bg-white/12 ring-1 ring-white/20'
-                  : 'hover:bg-white/[0.06]'
+                isSelected ? 'bg-white/12 ring-1 ring-white/20' : 'hover:bg-white/[0.06]'
               }`}
             >
               <span className="text-[11px] font-medium text-slate-300/80 whitespace-nowrap">
@@ -92,7 +90,7 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
                 <span>{slot.precipChance}%</span>
               </div>
             </button>
-          );
+          )
         })}
       </div>
 
@@ -117,5 +115,5 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
         />
       </div>
     </section>
-  );
+  )
 }

@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import type { DailyOutlook, TemperatureUnit } from '../types/weather';
-import { convertWindSpeed, formatTemp } from '../utils/weatherLogic';
-import { TiltCard } from './TiltCard';
-import { MiniWeatherIcon } from './WeatherIcons';
+import React, { useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import type { DailyOutlook, TemperatureUnit } from '../types/weather'
+import { convertWindSpeed, formatTemp } from '../utils/weatherLogic'
+import { TiltCard } from './TiltCard'
+import { MiniWeatherIcon } from './WeatherIcons'
 
 interface SevenDayOutlookProps {
-  daily: DailyOutlook[];
-  unit: TemperatureUnit;
+  daily: DailyOutlook[]
+  unit: TemperatureUnit
 }
 
 export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
-  const [expandedDay, setExpandedDay] = useState<string | null>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const [expandedDay, setExpandedDay] = useState<string | null>(null)
+  const prefersReducedMotion = useReducedMotion()
 
   return (
     <TiltCard
@@ -33,8 +33,8 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
 
       <div className="divide-y divide-white/8">
         {daily.map((day, idx) => {
-          const isOpen = expandedDay === day.dayLabel;
-          const wind = convertWindSpeed(day.windKmh, unit);
+          const isOpen = expandedDay === day.dayLabel
+          const wind = convertWindSpeed(day.windKmh, unit)
 
           return (
             <motion.div
@@ -53,7 +53,9 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 aria-expanded={isOpen}
                 whileHover={prefersReducedMotion ? undefined : { x: 2 }}
                 transition={{ duration: 0.15 }}
-                onClick={() => setExpandedDay((curr) => (curr === day.dayLabel ? null : day.dayLabel))}
+                onClick={() =>
+                  setExpandedDay((curr) => (curr === day.dayLabel ? null : day.dayLabel))
+                }
                 className="w-full py-2.5 sm:py-2 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_1fr] sm:grid-cols-[84px_26px_68px_1fr] items-center gap-1.5 text-left"
               >
                 <span className="text-[12px] sm:text-[12.5px] font-medium text-slate-200 whitespace-nowrap">
@@ -95,9 +97,9 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 )}
               </AnimatePresence>
             </motion.div>
-          );
+          )
         })}
       </div>
     </TiltCard>
-  );
+  )
 }

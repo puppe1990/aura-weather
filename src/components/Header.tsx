@@ -1,23 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Bell, Check, MapPin, Plus, Search, User, X } from 'lucide-react';
-import type { CitySearchResult, CityWeather, TemperatureUnit } from '../types/weather';
-import type { FormattedClock } from '../utils/weatherLogic';
-import { formatTemp } from '../utils/weatherLogic';
-import { AuraBrandOrb } from './WeatherIcons';
+import React, { useEffect, useRef, useState } from 'react'
+import { Bell, Check, MapPin, Plus, Search, User, X } from 'lucide-react'
+import type { CitySearchResult, CityWeather, TemperatureUnit } from '../types/weather'
+import type { FormattedClock } from '../utils/weatherLogic'
+import { formatTemp } from '../utils/weatherLogic'
+import { AuraBrandOrb } from './WeatherIcons'
 
 interface HeaderProps {
-  city: CityWeather;
-  clock: FormattedClock;
-  unit: TemperatureUnit;
-  onToggleUnit: () => void;
-  searchQuery: string;
-  onSearchQueryChange: (value: string) => void;
-  searchResults: CitySearchResult[];
-  isSearching: boolean;
-  onSelectCity: (result: CitySearchResult) => void;
-  savedCities: CityWeather[];
-  onToggleSaveCurrent: () => void;
-  isCurrentSaved: boolean;
+  city: CityWeather
+  clock: FormattedClock
+  unit: TemperatureUnit
+  onToggleUnit: () => void
+  searchQuery: string
+  onSearchQueryChange: (value: string) => void
+  searchResults: CitySearchResult[]
+  isSearching: boolean
+  onSelectCity: (result: CitySearchResult) => void
+  savedCities: CityWeather[]
+  onToggleSaveCurrent: () => void
+  isCurrentSaved: boolean
 }
 
 export function Header({
@@ -34,40 +34,40 @@ export function Header({
   onToggleSaveCurrent,
   isCurrentSaved,
 }: HeaderProps) {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [alertsOpen, setAlertsOpen] = useState(false);
-  const [savedOpen, setSavedOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [alertsOpen, setAlertsOpen] = useState(false)
+  const [savedOpen, setSavedOpen] = useState(false)
 
-  const searchWrapRef = useRef<HTMLDivElement>(null);
-  const alertsWrapRef = useRef<HTMLDivElement>(null);
-  const savedWrapRef = useRef<HTMLDivElement>(null);
+  const searchWrapRef = useRef<HTMLDivElement>(null)
+  const alertsWrapRef = useRef<HTMLDivElement>(null)
+  const savedWrapRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
+      const target = e.target as Node
       if (searchWrapRef.current && !searchWrapRef.current.contains(target)) {
-        setSearchOpen(false);
+        setSearchOpen(false)
       }
       if (alertsWrapRef.current && !alertsWrapRef.current.contains(target)) {
-        setAlertsOpen(false);
+        setAlertsOpen(false)
       }
       if (savedWrapRef.current && !savedWrapRef.current.contains(target)) {
-        setSavedOpen(false);
+        setSavedOpen(false)
       }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
+    }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [])
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && searchResults.length > 0) {
-      e.preventDefault();
-      onSelectCity(searchResults[0]);
-      setSearchOpen(false);
+      e.preventDefault()
+      onSelectCity(searchResults[0])
+      setSearchOpen(false)
     } else if (e.key === 'Escape') {
-      setSearchOpen(false);
+      setSearchOpen(false)
     }
-  };
+  }
 
   return (
     <header className="relative z-30 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-7 py-3.5 sm:py-4 border-b border-white/10">
@@ -104,8 +104,8 @@ export function Header({
               value={searchQuery}
               onFocus={() => setSearchOpen(true)}
               onChange={(e) => {
-                onSearchQueryChange(e.target.value);
-                setSearchOpen(true);
+                onSearchQueryChange(e.target.value)
+                setSearchOpen(true)
               }}
               onKeyDown={handleSearchKeyDown}
               placeholder="Search city..."
@@ -117,8 +117,8 @@ export function Header({
                 type="button"
                 aria-label="Clear city search"
                 onClick={() => {
-                  onSearchQueryChange('');
-                  setSearchOpen(true);
+                  onSearchQueryChange('')
+                  setSearchOpen(true)
                 }}
                 className="absolute right-2 text-slate-400 hover:text-slate-200 p-0.5"
               >
@@ -148,8 +148,8 @@ export function Header({
                       <button
                         type="button"
                         onClick={() => {
-                          onSelectCity(item);
-                          setSearchOpen(false);
+                          onSelectCity(item)
+                          setSearchOpen(false)
                         }}
                         className="w-full flex items-center justify-between px-3.5 py-2.5 sm:py-2 text-left text-xs text-slate-200 hover:bg-white/10 transition-colors"
                       >
@@ -177,8 +177,8 @@ export function Header({
             aria-label="Weather alerts"
             aria-expanded={alertsOpen}
             onClick={() => {
-              setAlertsOpen((v) => !v);
-              setSavedOpen(false);
+              setAlertsOpen((v) => !v)
+              setSavedOpen(false)
             }}
             className="relative flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition-colors"
           >
@@ -211,7 +211,9 @@ export function Header({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-amber-200">{alert.title}</span>
-                        <span className="text-[10px] text-slate-400 uppercase">{alert.severity}</span>
+                        <span className="text-[10px] text-slate-400 uppercase">
+                          {alert.severity}
+                        </span>
                       </div>
                       <div className="mt-0.5 text-[11px] text-slate-400">{alert.timeframe}</div>
                       <p className="mt-1 text-xs text-slate-200/90 leading-relaxed">
@@ -232,8 +234,8 @@ export function Header({
             aria-label="Saved locations"
             aria-expanded={savedOpen}
             onClick={() => {
-              setSavedOpen((v) => !v);
-              setAlertsOpen(false);
+              setSavedOpen((v) => !v)
+              setAlertsOpen(false)
             }}
             className="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-slate-200/90 hover:bg-white text-slate-800 border border-white/25 transition-colors overflow-hidden"
           >
@@ -264,7 +266,7 @@ export function Header({
               </div>
               <ul className="mt-2 space-y-1 max-h-56 overflow-y-auto aura-scroll">
                 {savedCities.map((saved) => {
-                  const isActive = saved.id === city.id;
+                  const isActive = saved.id === city.id
                   return (
                     <li key={saved.id}>
                       <button
@@ -278,8 +280,8 @@ export function Header({
                             latitude: saved.latitude,
                             longitude: saved.longitude,
                             timezoneOffsetMinutes: saved.timezoneOffsetMinutes,
-                          });
-                          setSavedOpen(false);
+                          })
+                          setSavedOpen(false)
                         }}
                         className={`w-full flex items-center justify-between px-2.5 py-2.5 sm:py-2 rounded-lg text-xs transition-colors ${
                           isActive
@@ -295,7 +297,7 @@ export function Header({
                         </span>
                       </button>
                     </li>
-                  );
+                  )
                 })}
               </ul>
             </div>
@@ -316,5 +318,5 @@ export function Header({
         </button>
       </div>
     </header>
-  );
+  )
 }

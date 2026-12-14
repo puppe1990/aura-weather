@@ -1,5 +1,5 @@
-import React from 'react';
-import type { WeatherCondition } from '../types/weather';
+import React from 'react'
+import type { WeatherCondition } from '../types/weather'
 
 export function AuraBrandOrb({ className = 'w-7 h-7' }: { className?: string }) {
   return (
@@ -10,37 +10,57 @@ export function AuraBrandOrb({ className = 'w-7 h-7' }: { className?: string }) 
           <stop offset="55%" stopColor="#1B2642" />
           <stop offset="100%" stopColor="#0E1528" />
         </radialGradient>
-        <linearGradient id="auraOrbRing" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="auraOrbRing"
+          x1="4"
+          y1="4"
+          x2="32"
+          y2="32"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#E2ECFF" stopOpacity="0.9" />
           <stop offset="45%" stopColor="#8AAAE5" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#F5C77E" stopOpacity="0.55" />
         </linearGradient>
       </defs>
-      <circle cx="18" cy="18" r="14.5" fill="url(#auraOrbBg)" stroke="url(#auraOrbRing)" strokeWidth="1.4" />
-      <circle cx="18" cy="18" r="7.5" fill="#0B1120" stroke="#7AA2E3" strokeOpacity="0.4" strokeWidth="1" />
+      <circle
+        cx="18"
+        cy="18"
+        r="14.5"
+        fill="url(#auraOrbBg)"
+        stroke="url(#auraOrbRing)"
+        strokeWidth="1.4"
+      />
+      <circle
+        cx="18"
+        cy="18"
+        r="7.5"
+        fill="#0B1120"
+        stroke="#7AA2E3"
+        strokeOpacity="0.4"
+        strokeWidth="1"
+      />
       <circle cx="15.5" cy="15.5" r="2.2" fill="#DCE9FF" fillOpacity="0.85" />
       <circle cx="28.5" cy="10.5" r="1.4" fill="#F6D58E" />
       <circle cx="8.5" cy="24.5" r="1" fill="#A5C4F7" fillOpacity="0.8" />
     </svg>
-  );
+  )
 }
 
 export function HeroWeatherIllustration({ condition }: { condition: WeatherCondition }) {
   const showMoon =
     condition === 'light-rain-night' ||
     condition === 'clear-night' ||
-    condition === 'partly-cloudy-night';
+    condition === 'partly-cloudy-night'
   const showSun =
-    condition === 'sunny' ||
-    condition === 'mostly-sunny' ||
-    condition === 'partly-cloudy-day';
-  const showCloud = condition !== 'clear-night' && condition !== 'sunny';
+    condition === 'sunny' || condition === 'mostly-sunny' || condition === 'partly-cloudy-day'
+  const showCloud = condition !== 'clear-night' && condition !== 'sunny'
   const showRain =
     condition === 'light-rain-night' ||
     condition === 'rainy' ||
     condition === 'scattered-showers' ||
-    condition === 'thunderstorms';
-  const showLightning = condition === 'thunderstorms';
+    condition === 'thunderstorms'
+  const showLightning = condition === 'thunderstorms'
 
   return (
     <svg
@@ -60,12 +80,26 @@ export function HeroWeatherIllustration({ condition }: { condition: WeatherCondi
           <stop offset="50%" stopColor="#FACC5B" />
           <stop offset="100%" stopColor="#E58D2E" />
         </radialGradient>
-        <linearGradient id="cloudBack" x1="60" y1="52" x2="140" y2="112" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="cloudBack"
+          x1="60"
+          y1="52"
+          x2="140"
+          y2="112"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#94A3B8" stopOpacity="0.72" />
           <stop offset="65%" stopColor="#475569" stopOpacity="0.78" />
           <stop offset="100%" stopColor="#1E293B" stopOpacity="0.88" />
         </linearGradient>
-        <linearGradient id="cloudFront" x1="42" y1="68" x2="150" y2="128" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="cloudFront"
+          x1="42"
+          y1="68"
+          x2="150"
+          y2="128"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0.92" />
           <stop offset="45%" stopColor="#64748B" stopOpacity="0.85" />
           <stop offset="100%" stopColor="#263349" stopOpacity="0.95" />
@@ -90,7 +124,11 @@ export function HeroWeatherIllustration({ condition }: { condition: WeatherCondi
 
       {/* Crescent Moon */}
       {showMoon && (
-        <g transform={condition === 'clear-night' ? 'translate(-22, 12) scale(1.18)' : 'translate(0, 0)'}>
+        <g
+          transform={
+            condition === 'clear-night' ? 'translate(-22, 12) scale(1.18)' : 'translate(0, 0)'
+          }
+        >
           <path
             d="M144 26C125.5 29.8 113 47.4 116.8 66.2C120.6 85 138.8 97 157.5 93.2C162.8 92.1 167.6 89.8 171.6 86.5C157.5 87.2 144.6 77.6 141.7 63.3C138.9 49.4 146.9 35.6 159.8 30.8C154.9 27.2 149.4 25 144 26Z"
             fill="url(#moonGlow)"
@@ -174,15 +212,15 @@ export function HeroWeatherIllustration({ condition }: { condition: WeatherCondi
         />
       )}
     </svg>
-  );
+  )
 }
 
 export function MiniWeatherIcon({
   condition,
   className = 'w-7 h-7',
 }: {
-  condition: WeatherCondition;
-  className?: string;
+  condition: WeatherCondition
+  className?: string
 }) {
   switch (condition) {
     case 'sunny':
@@ -204,7 +242,7 @@ export function MiniWeatherIcon({
             />
           ))}
         </svg>
-      );
+      )
 
     case 'clear-night':
       return (
@@ -214,7 +252,7 @@ export function MiniWeatherIcon({
             fill="#E2E8F0"
           />
         </svg>
-      );
+      )
 
     case 'partly-cloudy-night':
       return (
@@ -228,7 +266,7 @@ export function MiniWeatherIcon({
             fill="#CBD5E1"
           />
         </svg>
-      );
+      )
 
     case 'partly-cloudy-day':
       return (
@@ -239,7 +277,7 @@ export function MiniWeatherIcon({
             fill="#E2E8F0"
           />
         </svg>
-      );
+      )
 
     case 'cloudy':
       return (
@@ -253,7 +291,7 @@ export function MiniWeatherIcon({
             fill="#CBD5E1"
           />
         </svg>
-      );
+      )
 
     case 'thunderstorms':
       return (
@@ -266,7 +304,7 @@ export function MiniWeatherIcon({
           <circle cx="9.5" cy="24.5" r="1.2" fill="#60A5FA" />
           <circle cx="20.5" cy="24.5" r="1.2" fill="#60A5FA" />
         </svg>
-      );
+      )
 
     case 'light-rain-night':
     case 'rainy':
@@ -278,11 +316,35 @@ export function MiniWeatherIcon({
             d="M8.5 20C6.2 20 4.5 18.3 4.5 16.1C4.5 14 6 12.3 8 12C9 9.5 11.4 7.8 14.2 7.8C17.6 7.8 20.4 10.3 20.9 13.5C22.7 13.8 24.2 15.3 24.2 17.2C24.2 18.7 22.9 20 21.3 20H8.5Z"
             fill="#94A3B8"
           />
-          <line x1="10.5" y1="22.5" x2="9.5" y2="26" stroke="#60A5FA" strokeWidth="1.8" strokeLinecap="round" />
-          <line x1="15.5" y1="22.5" x2="14.5" y2="26.5" stroke="#60A5FA" strokeWidth="1.8" strokeLinecap="round" />
-          <line x1="20.5" y1="22.5" x2="19.5" y2="26" stroke="#60A5FA" strokeWidth="1.8" strokeLinecap="round" />
+          <line
+            x1="10.5"
+            y1="22.5"
+            x2="9.5"
+            y2="26"
+            stroke="#60A5FA"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <line
+            x1="15.5"
+            y1="22.5"
+            x2="14.5"
+            y2="26.5"
+            stroke="#60A5FA"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <line
+            x1="20.5"
+            y1="22.5"
+            x2="19.5"
+            y2="26"
+            stroke="#60A5FA"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </svg>
-      );
+      )
   }
 }
 
@@ -294,5 +356,5 @@ export function DropletIcon({ className = 'w-2.5 h-3' }: { className?: string })
         fill="#7CC0FF"
       />
     </svg>
-  );
+  )
 }

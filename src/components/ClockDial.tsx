@@ -1,33 +1,33 @@
-import React from 'react';
-import type { FormattedClock } from '../utils/weatherLogic';
+import React from 'react'
+import type { FormattedClock } from '../utils/weatherLogic'
 
 interface ClockDialProps {
-  clock: FormattedClock;
+  clock: FormattedClock
 }
 
 export function ClockDial({ clock }: ClockDialProps) {
-  const size = 196;
-  const center = size / 2;
-  const ringRadius = 86;
-  const circumference = 2 * Math.PI * ringRadius;
+  const size = 196
+  const center = size / 2
+  const ringRadius = 86
+  const circumference = 2 * Math.PI * ringRadius
   // Subtle glowing arc covering ~22% of the ring positioned according to local hour progress
-  const arcFraction = 0.22;
-  const dashLength = circumference * arcFraction;
-  const startAngleDeg = clock.progress * 360 - 90 - (arcFraction * 360) / 2;
+  const arcFraction = 0.22
+  const dashLength = circumference * arcFraction
+  const startAngleDeg = clock.progress * 360 - 90 - (arcFraction * 360) / 2
 
   const ticks = Array.from({ length: 60 }, (_, idx) => {
-    const isMajor = idx % 5 === 0;
-    const angleRad = ((idx * 6 - 90) * Math.PI) / 180;
-    const innerR = isMajor ? 74 : 76.5;
-    const outerR = isMajor ? 81 : 79.5;
+    const isMajor = idx % 5 === 0
+    const angleRad = ((idx * 6 - 90) * Math.PI) / 180
+    const innerR = isMajor ? 74 : 76.5
+    const outerR = isMajor ? 81 : 79.5
     return {
       x1: center + Math.cos(angleRad) * innerR,
       y1: center + Math.sin(angleRad) * innerR,
       x2: center + Math.cos(angleRad) * outerR,
       y2: center + Math.sin(angleRad) * outerR,
       isMajor,
-    };
-  });
+    }
+  })
 
   return (
     <div className="relative flex items-center justify-center w-[156px] h-[156px] sm:w-[192px] sm:h-[192px] xl:w-[198px] xl:h-[198px] select-none">
@@ -101,5 +101,5 @@ export function ClockDial({ clock }: ClockDialProps) {
         </div>
       </div>
     </div>
-  );
+  )
 }
