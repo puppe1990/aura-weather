@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Bell, Check, MapPin, Plus, Search, User, X } from 'lucide-react'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from '../types/weather'
 import type { FormattedClock } from '../utils/weatherLogic'
@@ -34,6 +35,8 @@ export function Header({
   onToggleSaveCurrent,
   isCurrentSaved,
 }: HeaderProps) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
   const [searchOpen, setSearchOpen] = useState(false)
   const [alertsOpen, setAlertsOpen] = useState(false)
   const [savedOpen, setSavedOpen] = useState(false)
@@ -108,14 +111,14 @@ export function Header({
                 setSearchOpen(true)
               }}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Search city..."
-              aria-label="Search city"
+              placeholder={t('header.searchPlaceholder')}
+              aria-label={t('header.searchAria')}
               className="w-full sm:w-[215px] compact-landscape:w-[150px] h-10 sm:h-9 compact-landscape:h-7 pl-8.5 pr-7 compact-landscape:pl-7 compact-landscape:pr-6 rounded-lg bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.11] border border-white/12 focus:border-sky-300/40 text-xs compact-landscape:text-[10px] text-slate-100 placeholder:text-slate-400 outline-none transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
-                aria-label="Clear city search"
+                aria-label={t('header.clearSearch')}
                 onClick={() => {
                   onSearchQueryChange('')
                   setSearchOpen(true)
@@ -134,12 +137,14 @@ export function Header({
               className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[calc(100vw-2.75rem)] max-w-[320px] sm:w-[268px] rounded-xl bg-[#161F34]/95 backdrop-blur-xl border border-white/14 shadow-2xl overflow-hidden z-40"
             >
               <div className="px-3 py-2 border-b border-white/8 text-[10px] font-medium tracking-[0.08em] text-slate-400 uppercase flex items-center justify-between">
-                <span>{searchQuery.trim() ? 'Matching Locations' : 'Featured Cities'}</span>
-                {isSearching && <span className="text-sky-300">Searching…</span>}
+                <span>
+                  {searchQuery.trim() ? t('header.matchingLocations') : t('header.featuredCities')}
+                </span>
+                {isSearching && <span className="text-sky-300">{t('header.searching')}</span>}
               </div>
               {searchResults.length === 0 ? (
                 <div className="px-3.5 py-4 text-xs text-slate-400 text-center">
-                  No cities matched “{searchQuery}”.
+                  {t('header.noMatches', { query: searchQuery })}
                 </div>
               ) : (
                 <ul className="max-h-60 overflow-y-auto aura-scroll py-1">
@@ -174,7 +179,7 @@ export function Header({
         <div ref={alertsWrapRef} className="relative">
           <button
             type="button"
-            aria-label="Weather alerts"
+            aria-label={t('header.alertsAria')}
             aria-expanded={alertsOpen}
             onClick={() => {
               setAlertsOpen((v) => !v)
@@ -184,7 +189,7 @@ export function Header({
           >
             <Bell className="w-4 h-4 compact-landscape:w-3.5 compact-landscape:h-3.5" />
             {city.alerts.length > 0 && (
-              <span className="sr-only">{city.alerts.length} active weather alerts</span>
+              <span className="sr-only">{t('header.alertsCount', { n: city.alerts.length })}</span>
             )}
           </button>
 
@@ -192,35 +197,50 @@ export function Header({
             <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[120px] sm:top-auto sm:mt-2 sm:w-[285px] rounded-xl bg-[#161F34]/95 backdrop-blur-xl border border-white/14 shadow-2xl p-3.5 z-40">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <h3 className="text-xs font-semibold tracking-wide text-white uppercase">
-                  Weather Advisories
+                  {t('header.advisories')}
                 </h3>
                 <span className="text-[11px] text-slate-400 tabular-nums">
-                  {city.alerts.length} active
+                  {t('header.activeCount', { n: city.alerts.length })}
                 </span>
               </div>
               {city.alerts.length === 0 ? (
                 <p className="py-4 text-xs text-slate-400 text-center">
-                  No active weather advisories for {city.name}.
+                  {t('header.noAdvisories', { city: city.name })}
                 </p>
               ) : (
                 <div className="mt-2.5 space-y-2.5">
-                  {city.alerts.map((alert) => (
-                    <div
-                      key={alert.id}
-                      className="rounded-lg bg-white/[0.05] border border-white/10 p-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-amber-200">{alert.title}</span>
-                        <span className="text-[10px] text-slate-400 uppercase">
-                          {alert.severity}
-                        </span>
+                  {city.alerts.map((alert) => {
+                    const generated = alert.id.endsWith('-rain-adv')
+                    const title = generated
+                      ? t('alerts.rainAdv.title')
+                      : t(`alerts.${alert.id}.title`, { defaultValue: alert.title })
+                    const timeframe = generated
+                      ? t('alerts.rainAdv.timeframe')
+                      : t(`alerts.${alert.id}.timeframe`, { defaultValue: alert.timeframe })
+                    const description = generated
+                      ? t('alerts.rainAdv.description', {
+                          chance: city.current.precipChance,
+                          city: city.name,
+                        })
+                      : t(`alerts.${alert.id}.description`, { defaultValue: alert.description })
+                    return (
+                      <div
+                        key={alert.id}
+                        className="rounded-lg bg-white/[0.05] border border-white/10 p-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-medium text-amber-200">{title}</span>
+                          <span className="text-[10px] text-slate-400 uppercase">
+                            {t(`severity.${alert.severity}`)}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-slate-400">{timeframe}</div>
+                        <p className="mt-1 text-xs text-slate-200/90 leading-relaxed">
+                          {description}
+                        </p>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-400">{alert.timeframe}</div>
-                      <p className="mt-1 text-xs text-slate-200/90 leading-relaxed">
-                        {alert.description}
-                      </p>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -231,7 +251,7 @@ export function Header({
         <div ref={savedWrapRef} className="relative">
           <button
             type="button"
-            aria-label="Saved locations"
+            aria-label={t('header.savedAria')}
             aria-expanded={savedOpen}
             onClick={() => {
               setSavedOpen((v) => !v)
@@ -246,7 +266,7 @@ export function Header({
             <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[120px] sm:top-auto sm:mt-2 sm:w-[265px] rounded-xl bg-[#161F34]/95 backdrop-blur-xl border border-white/14 shadow-2xl p-3.5 z-40">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <h3 className="text-xs font-semibold tracking-wide text-white uppercase">
-                  Saved Locations
+                  {t('header.savedLocations')}
                 </h3>
                 <button
                   type="button"
@@ -255,11 +275,11 @@ export function Header({
                 >
                   {isCurrentSaved ? (
                     <>
-                      <Check className="w-3 h-3" /> Saved
+                      <Check className="w-3 h-3" /> {t('header.saved')}
                     </>
                   ) : (
                     <>
-                      <Plus className="w-3 h-3" /> Pin {city.name}
+                      <Plus className="w-3 h-3" /> {t('header.pinCity', { city: city.name })}
                     </>
                   )}
                 </button>
@@ -308,13 +328,34 @@ export function Header({
         <button
           type="button"
           onClick={onToggleUnit}
-          aria-label={`Switch temperature unit, currently ${unit === 'C' ? 'Celsius' : 'Fahrenheit'}`}
+          aria-label={t('header.unitToggleAria', {
+            unit: unit === 'C' ? t('header.celsius') : t('header.fahrenheit'),
+          })}
           data-testid="unit-toggle"
           className="h-10 sm:h-9 compact-landscape:h-7 px-2.5 compact-landscape:px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-xs compact-landscape:text-[10px] font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
         >
           <span className={unit === 'C' ? 'text-white font-semibold' : 'text-slate-400'}>°C</span>
           <span className="text-slate-500">/</span>
           <span className={unit === 'F' ? 'text-white font-semibold' : 'text-slate-400'}>°F</span>
+        </button>
+
+        {/* Language Toggle */}
+        <button
+          type="button"
+          onClick={() => i18n.changeLanguage(language === 'en' ? 'pt-BR' : 'en')}
+          aria-label={t('header.languageToggleAria', {
+            language: language === 'en' ? t('header.english') : t('header.portuguese'),
+          })}
+          data-testid="lang-toggle"
+          className="h-10 sm:h-9 compact-landscape:h-7 px-2.5 compact-landscape:px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-xs compact-landscape:text-[10px] font-medium tracking-wide transition-colors whitespace-nowrap shrink-0 flex items-center gap-1"
+        >
+          <span className={language === 'en' ? 'text-white font-semibold' : 'text-slate-400'}>
+            EN
+          </span>
+          <span className="text-slate-500">/</span>
+          <span className={language === 'pt-BR' ? 'text-white font-semibold' : 'text-slate-400'}>
+            PT
+          </span>
         </button>
       </div>
     </header>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MotionConfig } from 'motion/react'
 import { ClockDial } from './components/ClockDial'
 import { Header } from './components/Header'
@@ -10,7 +11,12 @@ import { WeatherMetrics } from './components/WeatherMetrics'
 import { PRESET_CITIES } from './data/cities'
 import { fetchCityWeather, searchCities } from './services/weatherApi'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from './types/weather'
-import { formatTemp, getCityLocalTime } from './utils/weatherLogic'
+import {
+  alignPresetForecastToNow,
+  formatTemp,
+  getCityLocalTime,
+  type AppLanguage,
+} from './utils/weatherLogic'
 
 const STORAGE_UNIT_KEY = 'aura_weather_unit'
 const STORAGE_SAVED_KEY = 'aura_weather_saved_cities'
@@ -27,6 +33,9 @@ const STARFIELD = [
 ]
 
 export default function App() {
+  const { t, i18n } = useTranslation()
+  const language: AppLanguage = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
+
   const [unit, setUnit] = useState<TemperatureUnit>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_UNIT_KEY)
@@ -51,7 +60,7 @@ export default function App() {
     return PRESET_CITIES.slice(0, 4)
   })
 
-  const [activeCity, setActiveCity] = useState<CityWeather>(PRESET_CITIES[0])
+  const [selectedCity, setSelectedCity] = useState<CityWeather>(PRESET_CITIES[0])
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<CitySearchResult[]>(() =>
     PRESET_CITIES.map((c) => ({
@@ -67,6 +76,12 @@ export default function App() {
   const [isSearching, setIsSearching] = useState(false)
   const [isLoadingCity, setIsLoadingCity] = useState(false)
   const [nowMs, setNowMs] = useState(() => Date.now())
+
+  const activeCity = useMemo(
+    () =>
+      selectedCity.isLiveFetched ? selectedCity : alignPresetForecastToNow(selectedCity, nowMs),
+    [selectedCity, nowMs],
+  )
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 30_000)
@@ -110,7 +125,7 @@ export default function App() {
     setIsLoadingCity(true)
     setSearchQuery('')
     const weather = await fetchCityWeather(result)
-    setActiveCity(weather)
+    setSelectedCity(weather)
     setIsLoadingCity(false)
   }
 
@@ -126,9 +141,22 @@ export default function App() {
   }
 
   const clock = useMemo(
-    () => getCityLocalTime(activeCity.timezoneOffsetMinutes, nowMs, activeCity.fixedClockDisplay),
-    [activeCity.timezoneOffsetMinutes, activeCity.fixedClockDisplay, nowMs],
+    () => getCityLocalTime(activeCity.timezoneOffsetMinutes, nowMs, language),
+    [activeCity.timezoneOffsetMinutes, nowMs, language],
   )
+
+  const summaryText = activeCity.isLiveFetched
+    ? activeCity.current.precipChance >= 50
+      ? t('summary.livePrecip', { chance: activeCity.current.precipChance })
+      : activeCity.current.condition === 'sunny' || activeCity.current.condition === 'clear-night'
+        ? t('summary.liveClear')
+        : t('summary.liveConditions', {
+            condition: t(`conditions.${activeCity.current.condition}`),
+            direction: activeCity.current.windDirection,
+          })
+    : t(`summary.${activeCity.current.summaryNote}`, {
+        defaultValue: activeCity.current.summaryNote,
+      })
 
   return (
     <MotionConfig reducedMotion="user">
@@ -224,18 +252,20 @@ export default function App() {
                     </div>
                     <div className="min-w-0 text-left">
                       <div className="text-[15px] sm:text-[17px] compact-landscape:text-[12px] font-medium text-white leading-snug">
-                        {activeCity.current.conditionText}
+                        {t(`conditions.${activeCity.current.condition}`)}
                       </div>
                       <div
                         data-testid="hero-feels-like"
                         className="text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80 tabular-nums mt-0.5"
                       >
-                        Feels like {formatTemp(activeCity.current.feelsLikeC, unit, true)}
+                        {t('app.feelsLike', {
+                          temp: formatTemp(activeCity.current.feelsLikeC, unit, true),
+                        })}
                       </div>
                     </div>
                   </div>
                   <p className="mt-2.5 sm:mt-3 compact-landscape:mt-1 text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80">
-                    {activeCity.current.summaryNote}
+                    {summaryText}
                   </p>
                 </div>
               </div>

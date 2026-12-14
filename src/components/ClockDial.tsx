@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import type { FormattedClock } from '../utils/weatherLogic'
 
 interface ClockDialProps {
@@ -6,6 +7,8 @@ interface ClockDialProps {
 }
 
 export function ClockDial({ clock }: ClockDialProps) {
+  const { t, i18n } = useTranslation()
+  const use24h = i18n.language === 'pt-BR'
   const size = 196
   const center = size / 2
   const ringRadius = 86
@@ -90,14 +93,16 @@ export function ClockDial({ clock }: ClockDialProps) {
             data-testid="clock-time"
             className="font-display text-[32px] sm:text-[40px] xl:text-[42px] compact-landscape:text-[19px] font-semibold tracking-tight text-white tabular-nums leading-none drop-shadow-[0_2px_12px_rgba(147,197,253,0.3)]"
           >
-            {clock.time}
+            {use24h ? clock.time24 : clock.time}
           </span>
-          <span className="text-[13px] sm:text-[16px] compact-landscape:text-[9px] font-medium text-sky-100/80 tracking-wide">
-            {clock.period}
-          </span>
+          {!use24h && (
+            <span className="text-[13px] sm:text-[16px] compact-landscape:text-[9px] font-medium text-sky-100/80 tracking-wide">
+              {clock.period}
+            </span>
+          )}
         </div>
         <div className="mt-1 sm:mt-1.5 text-[9px] sm:text-[10px] font-medium tracking-[0.12em] sm:tracking-[0.14em] text-slate-300/75 uppercase tabular-nums compact-landscape:hidden">
-          LOCAL TIME · {clock.gmtLabel}
+          {t('clock.localTime')} · {clock.gmtLabel}
         </div>
       </div>
     </div>

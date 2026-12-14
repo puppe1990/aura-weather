@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { motion, useReducedMotion } from 'motion/react'
 import type { CityWeather, TemperatureUnit } from '../types/weather'
 import { convertWindSpeed, getAqiStatus, getUvStatus } from '../utils/weatherLogic'
@@ -10,6 +11,7 @@ interface WeatherMetricsProps {
 }
 
 export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
+  const { t } = useTranslation()
   const prefersReducedMotion = useReducedMotion()
   const wind = convertWindSpeed(current.windKmh, unit)
   const aqi = getAqiStatus(current.airQuality)
@@ -34,7 +36,7 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
         id="weather-metrics-heading"
         className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase mb-3.5 sm:mb-4 compact-landscape:mb-1 compact-landscape:text-[9px]"
       >
-        WEATHER METRICS
+        {t('metrics.title')}
       </h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-6 compact-landscape:grid-cols-6 gap-2.5 sm:gap-3.5 compact-landscape:gap-1.5">
@@ -88,7 +90,7 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           </div>
           <div className="min-w-0">
             <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.08em] sm:tracking-[0.1em] text-slate-400 uppercase">
-              HUMIDITY
+              {t('metrics.humidity')}
             </div>
             <div className="mt-0.5 font-display text-lg sm:text-xl compact-landscape:text-sm font-semibold text-white tabular-nums">
               {current.humidity}%
@@ -105,7 +107,7 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
         >
           <div className="min-w-0">
             <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.08em] sm:tracking-[0.1em] text-slate-400 uppercase">
-              WIND SPEED
+              {t('metrics.wind')}
             </div>
             <div className="mt-0.5 font-display text-[15px] sm:text-[19px] compact-landscape:text-sm font-semibold text-white tabular-nums whitespace-nowrap">
               {wind.value} {wind.label}{' '}
@@ -164,7 +166,7 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           </div>
           <div className="mt-2 compact-landscape:mt-0.5">
             <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.09em] text-slate-400 uppercase">
-              PRECIPITATION
+              {t('metrics.precipitation')}
             </div>
             <div className="mt-0.5 font-display text-lg compact-landscape:text-sm font-semibold text-white tabular-nums">
               {current.precipChance}%
@@ -196,12 +198,12 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           </div>
           <div className="mt-2 compact-landscape:mt-0.5">
             <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.09em] text-slate-400 uppercase">
-              AIR QUALITY
+              {t('metrics.airQuality')}
             </div>
             <div className="mt-0.5 font-display text-lg compact-landscape:text-sm font-semibold text-white tabular-nums whitespace-nowrap">
               {current.airQuality}{' '}
               <span className="text-sm compact-landscape:text-[10px] font-normal text-slate-300">
-                · {aqi.label}
+                · {t(`aqi.${aqi.tone === 'poor' ? 'unhealthy' : aqi.tone}`)}
               </span>
             </div>
           </div>
@@ -237,12 +239,12 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
           </svg>
           <div className="sm:mt-2 compact-landscape:mt-0">
             <div className="text-[10px] compact-landscape:text-[8px] font-medium tracking-[0.09em] text-slate-400 uppercase">
-              UV INDEX
+              {t('metrics.uv')}
             </div>
             <div className="mt-0.5 font-display text-lg compact-landscape:text-sm font-semibold text-white tabular-nums whitespace-nowrap">
               {current.uvIndex}{' '}
               <span className="text-sm compact-landscape:text-[10px] font-normal text-slate-300">
-                · {uv.label}
+                · {t(`uv.${uv.tone}`)}
               </span>
             </div>
           </div>

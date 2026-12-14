@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Maximize2, Pause, Play, X } from 'lucide-react'
 import type { CityWeather, RadarLayer } from '../types/weather'
 
@@ -6,10 +7,10 @@ interface LiveRadarMapProps {
   city: CityWeather
 }
 
-const LAYER_LABELS: Record<RadarLayer, string> = {
-  precipitation: 'Rain',
-  wind: 'Wind',
-  temperature: 'Temp',
+const LAYER_LABEL_KEYS: Record<RadarLayer, string> = {
+  precipitation: 'radar.rain',
+  wind: 'radar.wind',
+  temperature: 'radar.temp',
 }
 
 function RadarViewport({
@@ -23,6 +24,7 @@ function RadarViewport({
   phase: number
   large?: boolean
 }) {
+  const { t } = useTranslation()
   const driftX = Math.sin(phase * 0.14) * 6
   const driftY = Math.cos(phase * 0.11) * 4
 
@@ -45,7 +47,10 @@ function RadarViewport({
         viewBox="0 0 320 180"
         preserveAspectRatio="xMidYMid slice"
         className="w-full h-full"
-        aria-label={`Live ${layer} radar map around ${city.name}`}
+        aria-label={t('radar.viewportAria', {
+          layer: t(LAYER_LABEL_KEYS[layer]),
+          city: city.name,
+        })}
       >
         <defs>
           <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -177,6 +182,7 @@ function RadarViewport({
 }
 
 export function LiveRadarMap({ city }: LiveRadarMapProps) {
+  const { t } = useTranslation()
   const [layer, setLayer] = useState<RadarLayer>('precipitation')
   const [isPlaying, setIsPlaying] = useState(false)
   const [phase, setPhase] = useState(0)
@@ -201,11 +207,11 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
             id="radar-heading"
             className="text-xs font-semibold tracking-[0.12em] text-slate-200 uppercase whitespace-nowrap shrink-0 compact-landscape:text-[9px]"
           >
-            LIVE RADAR MAP
+            {t('radar.title')}
           </h2>
 
           <div className="flex items-center gap-1 sm:gap-0.5 shrink-0">
-            {(Object.keys(LAYER_LABELS) as RadarLayer[]).map((key) => (
+            {(Object.keys(LAYER_LABEL_KEYS) as RadarLayer[]).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -214,12 +220,12 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
                   layer === key ? 'bg-white/16 text-white' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {LAYER_LABELS[key]}
+                {t(LAYER_LABEL_KEYS[key])}
               </button>
             ))}
             <button
               type="button"
-              aria-label={isPlaying ? 'Pause radar animation' : 'Play radar animation'}
+              aria-label={isPlaying ? t('radar.pause') : t('radar.play')}
               onClick={() => setIsPlaying((p) => !p)}
               className="w-7 h-7 sm:w-6 sm:h-6 compact-landscape:w-5 compact-landscape:h-5 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
@@ -231,7 +237,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
             </button>
             <button
               type="button"
-              aria-label="Expand radar map"
+              aria-label={t('radar.expand')}
               onClick={() => setModalOpen(true)}
               className="w-7 h-7 sm:w-6 sm:h-6 compact-landscape:w-5 compact-landscape:h-5 rounded flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
             >
@@ -247,22 +253,25 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Expanded radar map for ${city.name}`}
+          aria-label={t('radar.expandedAria', { city: city.name })}
           className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4"
         >
           <div className="w-full max-w-3xl rounded-2xl bg-[#162036] border border-white/15 shadow-2xl p-5">
             <div className="flex items-center justify-between gap-4 mb-4">
               <div>
                 <h3 className="font-display text-base font-semibold text-white">
-                  {city.name}, {city.countryCode} — Live Atmospheric Radar
+                  {t('radar.modalTitle', { city: city.name, country: city.countryCode })}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Layer: {LAYER_LABELS[layer]} · Region: {city.regionLabel}
+                  {t('radar.modalLayer', {
+                    layer: t(LAYER_LABEL_KEYS[layer]),
+                    region: city.regionLabel,
+                  })}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Close expanded radar"
+                aria-label={t('radar.close')}
                 onClick={() => setModalOpen(false)}
                 className="w-8 h-8 rounded-lg bg-white/8 hover:bg-white/15 text-slate-200 flex items-center justify-center"
               >
@@ -274,7 +283,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-lg">
-                {(Object.keys(LAYER_LABELS) as RadarLayer[]).map((key) => (
+                {(Object.keys(LAYER_LABEL_KEYS) as RadarLayer[]).map((key) => (
                   <button
                     key={key}
                     type="button"
@@ -283,7 +292,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
                       layer === key ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    {LAYER_LABELS[key]}
+                    {t(LAYER_LABEL_KEYS[key])}
                   </button>
                 ))}
               </div>
@@ -294,7 +303,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
                 className="px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/16 text-xs font-medium text-white flex items-center gap-1.5"
               >
                 {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                {isPlaying ? 'Pause Sweep' : 'Animate Radar'}
+                {isPlaying ? t('radar.pauseSweep') : t('radar.animate')}
               </button>
             </div>
           </div>
