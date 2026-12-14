@@ -100,7 +100,11 @@ export function Header({
   }
 
   return (
-    <header className="relative z-30 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between compact-landscape:flex-row compact-landscape:items-center compact-landscape:justify-between compact-landscape:gap-2 px-4 sm:px-7 compact-landscape:px-3 py-3.5 sm:py-4 compact-landscape:py-1.5 border-b border-white/10">
+    <header
+      className={`relative z-30 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between compact-landscape:flex-row compact-landscape:items-center compact-landscape:justify-between compact-landscape:gap-2 px-4 sm:px-7 compact-landscape:px-3 compact-landscape:py-1.5 ${
+        fontScale > 1 ? 'py-1.5 sm:py-2' : 'py-3.5 sm:py-4'
+      } border-b border-white/10`}
+    >
       {/* Brand + Active Location & Date */}
       <div className="flex items-center gap-3 min-w-0">
         <AuraBrandOrb className="w-8 h-8 compact-landscape:w-6 compact-landscape:h-6 shrink-0" />

@@ -46,7 +46,7 @@ Em modo instalado (standalone) o app usa a **Screen Wake Lock API** para a tela 
 
 ## Personalização
 
-O botão de ajustes no header abre toggles para cada cartão: relógio, condição atual, hora a hora, métricas, 7 dias e radar. A escolha fica em `aura_weather_hidden_sections` (localStorage), o grid se reorganiza quando uma coluna inteira some e **Mostrar tudo** restaura o painel. No mesmo painel há o **Tamanho da fonte** (Normal / Grande / Maior = 1 / 1.15 / 1.3), aplicado como `zoom` no shell e persistido em `aura_weather_font_scale`; em landscape compacto o nível Maior pode exigir um pouco de scroll.
+O botão de ajustes no header abre toggles para cada cartão: relógio, condição atual, hora a hora, métricas, 7 dias e radar. A escolha fica em `aura_weather_hidden_sections` (localStorage), o grid se reorganiza quando uma coluna inteira some e **Mostrar tudo** restaura o painel. No mesmo painel há o **Tamanho da fonte** (Normal / Grande / Maior = 1 / 1.15 / 1.3), aplicado como `zoom` no shell e persistido em `aura_weather_font_scale`. Com a fonte ampliada o layout usa espaçamentos densos e esconde a ilustração decorativa para caber em telas curtas (projetor 720p); as colunas laterais encolhem e a central mantém largura mínima para o hora a hora não sobrepor.
 
 ## Estrutura
 
