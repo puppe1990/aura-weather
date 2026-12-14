@@ -198,10 +198,7 @@ export function LiveRadarMap({ city }: LiveRadarMapProps) {
 
   return (
     <>
-      <section
-        aria-labelledby="radar-heading"
-        className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5 compact-landscape:p-2 compact-landscape:rounded-xl flex flex-col"
-      >
+      <section aria-labelledby="radar-heading" className="flex h-full flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3 compact-landscape:mb-1">
           <h2
             id="radar-heading"
