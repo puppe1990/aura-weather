@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bell, Check, MapPin, Plus, Search, User, X } from 'lucide-react'
+import { Bell, Check, MapPin, Plus, Search, SlidersHorizontal, User, X } from 'lucide-react'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from '../types/weather'
+import {
+  DASHBOARD_SECTIONS,
+  FONT_SCALES,
+  type DashboardSection,
+  type FontScale,
+} from '../utils/dashboardSections'
 import type { FormattedClock } from '../utils/weatherLogic'
 import { formatTemp } from '../utils/weatherLogic'
 import { AuraBrandOrb } from './WeatherIcons'
@@ -19,6 +25,17 @@ interface HeaderProps {
   savedCities: CityWeather[]
   onToggleSaveCurrent: () => void
   isCurrentSaved: boolean
+  hiddenSections: DashboardSection[]
+  onToggleSection: (section: DashboardSection) => void
+  onShowAllSections: () => void
+  fontScale: FontScale
+  onChangeFontScale: (scale: FontScale) => void
+}
+
+const FONT_SCALE_LABEL_KEYS: Record<FontScale, string> = {
+  1: 'header.fontSizes.normal',
+  1.15: 'header.fontSizes.large',
+  1.3: 'header.fontSizes.larger',
 }
 
 export function Header({
@@ -34,16 +51,23 @@ export function Header({
   savedCities,
   onToggleSaveCurrent,
   isCurrentSaved,
+  hiddenSections,
+  onToggleSection,
+  onShowAllSections,
+  fontScale,
+  onChangeFontScale,
 }: HeaderProps) {
   const { t, i18n } = useTranslation()
   const language = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
   const [searchOpen, setSearchOpen] = useState(false)
   const [alertsOpen, setAlertsOpen] = useState(false)
   const [savedOpen, setSavedOpen] = useState(false)
+  const [customizeOpen, setCustomizeOpen] = useState(false)
 
   const searchWrapRef = useRef<HTMLDivElement>(null)
   const alertsWrapRef = useRef<HTMLDivElement>(null)
   const savedWrapRef = useRef<HTMLDivElement>(null)
+  const customizeWrapRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -56,6 +80,9 @@ export function Header({
       }
       if (savedWrapRef.current && !savedWrapRef.current.contains(target)) {
         setSavedOpen(false)
+      }
+      if (customizeWrapRef.current && !customizeWrapRef.current.contains(target)) {
+        setCustomizeOpen(false)
       }
     }
     document.addEventListener('mousedown', handleOutside)
@@ -113,7 +140,7 @@ export function Header({
               onKeyDown={handleSearchKeyDown}
               placeholder={t('header.searchPlaceholder')}
               aria-label={t('header.searchAria')}
-              className="w-full sm:w-[215px] compact-landscape:w-[150px] h-10 sm:h-9 compact-landscape:h-7 pl-8.5 pr-7 compact-landscape:pl-7 compact-landscape:pr-6 rounded-lg bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.11] border border-white/12 focus:border-sky-300/40 text-xs compact-landscape:text-[10px] text-slate-100 placeholder:text-slate-400 outline-none transition-colors"
+              className="w-full sm:w-[215px] compact-landscape:w-[120px] h-10 sm:h-9 compact-landscape:h-7 pl-8.5 pr-7 compact-landscape:pl-7 compact-landscape:pr-6 rounded-lg bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.11] border border-white/12 focus:border-sky-300/40 text-xs compact-landscape:text-[10px] text-slate-100 placeholder:text-slate-400 outline-none transition-colors"
             />
             {searchQuery && (
               <button
@@ -184,6 +211,7 @@ export function Header({
             onClick={() => {
               setAlertsOpen((v) => !v)
               setSavedOpen(false)
+              setCustomizeOpen(false)
             }}
             className="relative flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 compact-landscape:w-7 compact-landscape:h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition-colors"
           >
@@ -256,6 +284,7 @@ export function Header({
             onClick={() => {
               setSavedOpen((v) => !v)
               setAlertsOpen(false)
+              setCustomizeOpen(false)
             }}
             className="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 compact-landscape:w-7 compact-landscape:h-7 rounded-full bg-slate-200/90 hover:bg-white text-slate-800 border border-white/25 transition-colors overflow-hidden"
           >
@@ -357,6 +386,95 @@ export function Header({
             PT
           </span>
         </button>
+
+        {/* Layout Customization */}
+        <div ref={customizeWrapRef} className="relative">
+          <button
+            type="button"
+            aria-label={t('header.customize')}
+            aria-expanded={customizeOpen}
+            onClick={() => {
+              setCustomizeOpen((v) => !v)
+              setAlertsOpen(false)
+              setSavedOpen(false)
+            }}
+            data-testid="customize-toggle"
+            className="flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 compact-landscape:w-7 compact-landscape:h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-slate-200 transition-colors"
+          >
+            <SlidersHorizontal className="w-4 h-4 compact-landscape:w-3.5 compact-landscape:h-3.5" />
+          </button>
+
+          {customizeOpen && (
+            <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 top-[120px] sm:top-auto sm:mt-2 sm:w-[250px] max-h-[calc(100vh-10rem)] overflow-y-auto aura-scroll rounded-xl bg-[#161F34]/95 backdrop-blur-xl border border-white/14 shadow-2xl p-3.5 z-40">
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                <h3 className="text-xs font-semibold tracking-wide text-white uppercase">
+                  {t('header.customize')}
+                </h3>
+                <button
+                  type="button"
+                  onClick={onShowAllSections}
+                  className="text-[11px] font-medium text-sky-300 hover:text-sky-200"
+                >
+                  {t('header.showAll')}
+                </button>
+              </div>
+              <ul className="mt-2 space-y-0.5">
+                {DASHBOARD_SECTIONS.map((section) => {
+                  const visible = !hiddenSections.includes(section)
+                  return (
+                    <li key={section}>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={visible}
+                        data-testid={`section-toggle-${section}`}
+                        onClick={() => onToggleSection(section)}
+                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/[0.06] transition-colors"
+                      >
+                        <span>{t(`header.sections.${section}`)}</span>
+                        <span
+                          className={`w-8 h-[18px] rounded-full p-0.5 flex items-center transition-colors ${
+                            visible ? 'bg-sky-400/80 justify-end' : 'bg-white/15 justify-start'
+                          }`}
+                        >
+                          <span className="w-3.5 h-3.5 rounded-full bg-white" />
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              <div className="mt-2 pt-2 border-t border-white/10">
+                <div className="px-2.5 pb-1 text-[10px] font-medium tracking-[0.08em] text-slate-400 uppercase">
+                  {t('header.textSize')}
+                </div>
+                <div
+                  className="flex items-center gap-1 px-1"
+                  role="group"
+                  aria-label={t('header.textSize')}
+                >
+                  {FONT_SCALES.map((scale) => (
+                    <button
+                      key={scale}
+                      type="button"
+                      aria-pressed={fontScale === scale}
+                      data-testid={`font-scale-${scale}`}
+                      onClick={() => onChangeFontScale(scale)}
+                      className={`flex-1 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        fontScale === scale
+                          ? 'bg-white/15 text-white'
+                          : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      {t(FONT_SCALE_LABEL_KEYS[scale])}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )

@@ -94,6 +94,9 @@ export function ClockDial({ clock }: ClockDialProps) {
             className="font-display text-[32px] sm:text-[40px] xl:text-[42px] compact-landscape:text-[19px] font-semibold tracking-tight text-white tabular-nums leading-none drop-shadow-[0_2px_12px_rgba(147,197,253,0.3)]"
           >
             {use24h ? clock.time24 : clock.time}
+            <span className="text-[0.55em] font-medium text-sky-100/70 tracking-normal">
+              :{clock.seconds}
+            </span>
           </span>
           {!use24h && (
             <span className="text-[13px] sm:text-[16px] compact-landscape:text-[9px] font-medium text-sky-100/80 tracking-wide">

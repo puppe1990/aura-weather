@@ -2,12 +2,12 @@
 
 ![Aura Weather — dashboard atmosférico com relógio local, previsão hora a hora, 7 dias, métricas e radar](docs/screenshot.png)
 
-Dashboard atmosférico glassmorphic: relógio local com fuso da cidade, condição atual, previsão hora a hora, outlook de 7 dias, métricas (umidade, vento, precipitação, qualidade do ar e UV) e radar estilizado com camadas de chuva, vento e temperatura. Busca de cidade, cidades salvas e alternância °C/°F ficam no `localStorage`.
+Dashboard atmosférico glassmorphic: relógio local com segundos e fuso da cidade, condição atual, previsão hora a hora, outlook de 7 dias, métricas (umidade, vento, precipitação, qualidade do ar e UV) e radar estilizado com camadas de chuva, vento e temperatura. Busca de cidade, cidades salvas e alternância °C/°F ficam no `localStorage`.
 
 Host: https://aura-weather.sites.gestaobem.com  
 Repo: [puppe1990/aura-weather](https://github.com/puppe1990/aura-weather)
 
-Export do AI Studio, sem backend e sem chave: os dados vêm das APIs públicas da [Open-Meteo](https://open-meteo.com/) (geocoding + forecast). As cidades preset têm dados determinísticos e servem de fallback quando a rede falha.
+Export do AI Studio, sem backend e sem chave: os dados vêm das APIs públicas da [Open-Meteo](https://open-meteo.com/) (geocoding, forecast e air quality). Todas as cidades — inclusive as preset — buscam o clima ao vivo na abertura, a cada 15 min e ao voltar ao app; os presets guardam dados determinísticos só como fallback offline.
 
 ## Stack
 
@@ -38,9 +38,15 @@ bash scripts/render-icons.sh   # icon-192.png, icon-512.png, apple-touch-icon.pn
 
 O service worker (`public/sw.js`) tem a lista de precache injetada no build pelo plugin `pwa-precache-manifest` em `vite.config.ts`: a primeira visita já deixa o app offline. Navegação é network-first (deploy novo aparece na hora) e assets com hash são stale-while-revalidate. O registro acontece só em produção (`src/main.tsx`).
 
+Em modo instalado (standalone) o app usa a **Screen Wake Lock API** para a tela não apagar: o lock é re-adquirido ao voltar ao app e liberado ao sair. Se o navegador negar (economia de bateria) o app segue normal.
+
 ## Idiomas
 
 `i18next` + `react-i18next` com EN e pt-BR em `src/i18n/resources.ts`. O idioma inicial vem de `aura_weather_lang` (localStorage) ou do navegador (pt → pt-BR); o switcher **EN/PT** fica no header e persiste a escolha. Datas, horas, condições, status de AQI/UV, summaries e alertas são traduzidos; em pt-BR o relógio usa 24h.
+
+## Personalização
+
+O botão de ajustes no header abre toggles para cada cartão: relógio, condição atual, hora a hora, métricas, 7 dias e radar. A escolha fica em `aura_weather_hidden_sections` (localStorage), o grid se reorganiza quando uma coluna inteira some e **Mostrar tudo** restaura o painel. No mesmo painel há o **Tamanho da fonte** (Normal / Grande / Maior = 1 / 1.15 / 1.3), aplicado como `zoom` no shell e persistido em `aura_weather_font_scale`; em landscape compacto o nível Maior pode exigir um pouco de scroll.
 
 ## Estrutura
 

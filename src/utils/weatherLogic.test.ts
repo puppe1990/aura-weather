@@ -46,6 +46,14 @@ test('GMT offset and city local time formatting', () => {
   assert.equal(clock.dateLabel, 'SUNDAY, DEC 13')
 })
 
+test('clock exposes zero-padded seconds', () => {
+  const utcMs = Date.UTC(2026, 11, 14, 1, 42, 7)
+  const clock = getCityLocalTime(0, utcMs)
+  assert.equal(clock.time, '1:42')
+  assert.equal(clock.time24, '01:42')
+  assert.equal(clock.seconds, '07')
+})
+
 test('pt-BR day and hour labels', () => {
   assert.equal(translateDayLabel('Mon, Dec 14', 'pt-BR'), 'seg, 14 dez')
   assert.equal(translateDayLabel('Mon, Dec 14', 'en'), 'Mon, Dec 14')
