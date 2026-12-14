@@ -30,7 +30,7 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
       initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5 compact-landscape:p-2 compact-landscape:rounded-xl"
+      className="h-full"
     >
       <h2
         id="weather-metrics-heading"

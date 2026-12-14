@@ -31,9 +31,7 @@ export function SevenDayOutlook({ daily, unit, dense = false }: SevenDayOutlookP
       entranceDelay={0.08}
       maxTiltDeg={3.5}
       scaleOnHover={1.01}
-      className={`rounded-2xl bg-white/[0.04] hover:border-white/18 border border-white/10 compact-landscape:rounded-xl transition-colors ${
-        dense ? 'p-3' : 'p-4 sm:p-5 compact-landscape:p-2'
-      }`}
+      className="h-full"
     >
       <h2
         id="seven-day-heading"

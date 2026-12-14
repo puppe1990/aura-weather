@@ -36,7 +36,10 @@ export function HourlyForecast({ hourly, unit }: HourlyForecastProps) {
   const activePoint = items.find((h) => h.timeLabel === selectedSlotTime) || null
 
   return (
-    <section aria-labelledby="hourly-forecast-heading" className="px-1 compact-landscape:px-0">
+    <section
+      aria-labelledby="hourly-forecast-heading"
+      className="flex h-full flex-col justify-between"
+    >
       <div className="flex items-center justify-between mb-3.5 compact-landscape:mb-1">
         <h2
           id="hourly-forecast-heading"

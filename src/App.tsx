@@ -1,11 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+} from '@dnd-kit/sortable'
 import { MotionConfig } from 'motion/react'
 import { ClockDial } from './components/ClockDial'
 import { Header } from './components/Header'
 import { HourlyForecast } from './components/HourlyForecast'
 import { LiveRadarMap } from './components/LiveRadarMap'
 import { SevenDayOutlook } from './components/SevenDayOutlook'
+import { SortableSection } from './components/SortableSection'
 import { HeroWeatherIllustration } from './components/WeatherIcons'
 import { WeatherMetrics } from './components/WeatherMetrics'
 import { PRESET_CITIES } from './data/cities'
@@ -18,6 +34,12 @@ import {
   searchLocalPlaces,
 } from './services/weatherApi'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from './types/weather'
+import {
+  DEFAULT_LAYOUT,
+  nextSectionSize,
+  parseDashboardLayout,
+  type DashboardLayout,
+} from './utils/dashboardLayout'
 import { loadStoredSelection, storeSelectedCity } from './utils/lastCity'
 import {
   parseFontScale,
@@ -36,6 +58,7 @@ const STORAGE_UNIT_KEY = 'aura_weather_unit'
 const STORAGE_SAVED_KEY = 'aura_weather_saved_cities'
 const STORAGE_SECTIONS_KEY = 'aura_weather_hidden_sections'
 const STORAGE_FONT_SCALE_KEY = 'aura_weather_font_scale'
+const STORAGE_LAYOUT_KEY = 'aura_weather_layout'
 
 const STARFIELD = [
   { x: '8%', y: '16%', size: 2, delay: '0s' },
@@ -84,6 +107,15 @@ export default function App() {
       return []
     }
   })
+
+  const [layout, setLayout] = useState<DashboardLayout>(() => {
+    try {
+      return parseDashboardLayout(localStorage.getItem(STORAGE_LAYOUT_KEY))
+    } catch {
+      return parseDashboardLayout(null)
+    }
+  })
+  const [layoutEditing, setLayoutEditing] = useState(false)
 
   const [fontScale, setFontScale] = useState<FontScale>(() => {
     try {
@@ -236,6 +268,14 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(STORAGE_LAYOUT_KEY, JSON.stringify(layout))
+    } catch {
+      // ignore
+    }
+  }, [layout])
+
+  useEffect(() => {
+    try {
       localStorage.setItem(STORAGE_FONT_SCALE_KEY, String(fontScale))
     } catch {
       // ignore
@@ -335,25 +375,40 @@ export default function App() {
 
   const showAllSections = () => setHiddenSections([])
 
-  const showClock = !hiddenSections.includes('clock')
-  const showCurrent = !hiddenSections.includes('current')
-  const showHourly = !hiddenSections.includes('hourly')
-  const showMetrics = !hiddenSections.includes('metrics')
-  const showOutlook = !hiddenSections.includes('outlook')
-  const showRadar = !hiddenSections.includes('radar')
-  const showLeftColumn = showClock || showCurrent
-  const showCenterColumn = showHourly || showMetrics
-  const showRightColumn = showOutlook || showRadar
-  const visibleColumns = [showLeftColumn, showCenterColumn, showRightColumn].filter(Boolean).length
-  const gridColumnsClass =
-    visibleColumns === 3
-      ? 'lg:grid-cols-[minmax(220px,280px)_minmax(340px,1fr)_minmax(260px,335px)] xl:grid-cols-[minmax(240px,310px)_minmax(340px,1fr)_minmax(280px,365px)] compact-landscape:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.7fr)_minmax(170px,1.05fr)]'
-      : visibleColumns === 2
-        ? 'lg:grid-cols-[minmax(240px,0.9fr)_minmax(0,2fr)] compact-landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'
-        : 'lg:grid-cols-1 compact-landscape:grid-cols-1'
-  const rightColumnClass = showOutlook && showRadar ? 'md:grid-cols-2' : 'md:grid-cols-1'
+  const visibleOrder = layout.order.filter((section) => !hiddenSections.includes(section))
   // Dense spacing is only needed when the zoomed layout would not fit the viewport.
   const fontBoosted = fontScale > 1 && viewportHeight / fontScale <= 660
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const cycleSectionSize = (section: DashboardSection) => {
+    setLayout((prev) => ({
+      ...prev,
+      sizes: { ...prev.sizes, [section]: nextSectionSize(prev.sizes[section]) },
+    }))
+  }
+
+  const resetLayout = () => {
+    setLayout({ order: [...DEFAULT_LAYOUT.order], sizes: { ...DEFAULT_LAYOUT.sizes } })
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) {
+      return
+    }
+    setLayout((prev) => {
+      const from = prev.order.indexOf(active.id as DashboardSection)
+      const to = prev.order.indexOf(over.id as DashboardSection)
+      if (from < 0 || to < 0) {
+        return prev
+      }
+      return { ...prev, order: arrayMove(prev.order, from, to) }
+    })
+  }
 
   const clock = useMemo(
     () => getCityLocalTime(activeCity.timezoneOffsetMinutes, clockMs, language),
@@ -373,10 +428,78 @@ export default function App() {
         defaultValue: activeCity.current.summaryNote,
       })
 
+  const renderSection = (section: DashboardSection) => {
+    switch (section) {
+      case 'clock':
+        return (
+          <div className="flex h-full items-center justify-center">
+            <ClockDial clock={clock} />
+          </div>
+        )
+      case 'current':
+        return (
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+            {!fontBoosted && (
+              <div className="flex w-full justify-center compact-landscape:hidden">
+                <HeroWeatherIllustration condition={activeCity.current.condition} />
+              </div>
+            )}
+            <div className="flex items-center justify-center gap-3.5 compact-landscape:flex-col compact-landscape:gap-0.5">
+              <div
+                data-testid="hero-temp"
+                className="font-display text-[44px] sm:text-[52px] xl:text-[54px] compact-landscape:text-[30px] font-semibold tracking-tight text-white tabular-nums leading-none"
+              >
+                {formatTemp(activeCity.current.tempC, unit, true)}
+              </div>
+              <div className="min-w-0">
+                <div className="text-[15px] sm:text-[17px] compact-landscape:text-[12px] font-medium text-white leading-snug">
+                  {t(`conditions.${activeCity.current.condition}`)}
+                </div>
+                <div
+                  data-testid="hero-feels-like"
+                  className="text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80 tabular-nums mt-0.5"
+                >
+                  {t('app.feelsLike', {
+                    temp: formatTemp(activeCity.current.feelsLikeC, unit, true),
+                  })}
+                </div>
+              </div>
+            </div>
+            <p className="mt-1 text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80">
+              {summaryText}
+            </p>
+          </div>
+        )
+      case 'hourly':
+        return (
+          <HourlyForecast key={`hourly-${activeCity.id}`} hourly={activeCity.hourly} unit={unit} />
+        )
+      case 'metrics':
+        return (
+          <WeatherMetrics
+            key={`metrics-${activeCity.id}`}
+            current={activeCity.current}
+            unit={unit}
+          />
+        )
+      case 'outlook':
+        return (
+          <SevenDayOutlook
+            key={`daily-${activeCity.id}`}
+            daily={activeCity.daily}
+            unit={unit}
+            dense={fontBoosted}
+          />
+        )
+      case 'radar':
+        return <LiveRadarMap city={activeCity} />
+    }
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`min-h-screen w-full relative overflow-x-hidden bg-[#0E1526] text-slate-100 flex items-center justify-center compact-landscape:p-1 ${
+        className={`min-h-screen w-full relative overflow-x-hidden bg-[#0E1526] text-slate-100 flex items-center justify-center compact-landscape:p-1 tiny-landscape:p-0.5 ${
           fontBoosted ? 'p-2 sm:p-3 lg:p-3' : 'p-2.5 sm:p-5 lg:p-8'
         }`}
       >
@@ -447,126 +570,67 @@ export default function App() {
             onChangeFontScale={setFontScale}
             onUseMyLocation={handleUseMyLocation}
             locating={locating}
+            layoutEditing={layoutEditing}
+            onToggleLayoutEditing={() => setLayoutEditing((v) => !v)}
+            onResetLayout={resetLayout}
           />
 
-          {/* Dashboard Responsive Bento Grid: Mobile (1-col) -> Tablet (md 2-col split) -> Desktop (lg/xl 3-col) */}
-          <div
-            className={`relative z-10 grid grid-cols-1 ${gridColumnsClass} compact-landscape:gap-2 compact-landscape:p-2 transition-opacity duration-200 ${
-              fontBoosted ? 'gap-4 p-3 sm:p-4 lg:p-4' : 'gap-5 p-4 sm:gap-6 sm:p-6 lg:p-7'
-            } ${isLoadingCity ? 'opacity-70' : 'opacity-100'}`}
+          {/* Dashboard bento grid: drag to reorder, 1×/2×/3× to resize */}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
           >
-            {/* Left Hero Column (on tablet md: horizontal spotlight; on desktop lg: tall left column) */}
-            {showLeftColumn && (
-              <section
-                aria-label="Current weather overview"
-                className={`flex flex-col md:flex-row lg:flex-col compact-landscape:flex-col compact-landscape:justify-center items-center justify-between gap-4 md:gap-6 lg:gap-0 compact-landscape:gap-2 py-1 lg:py-2 compact-landscape:py-0 ${
-                  fontBoosted ? 'lg:min-h-0' : 'lg:min-h-[430px]'
-                } compact-landscape:min-h-0`}
-              >
-                {/* Clock Dial */}
-                {showClock && (
-                  <div className="flex justify-center shrink-0">
-                    <ClockDial clock={clock} />
-                  </div>
-                )}
-
-                {/* Volumetric Weather Illustration + Current Temperature */}
-                {showCurrent && (
-                  <div className="flex flex-col items-center lg:items-stretch justify-between flex-1 w-full compact-landscape:flex-none compact-landscape:justify-start">
-                    {!fontBoosted && (
-                      <div className="w-full flex justify-center my-1 sm:my-3 lg:my-4 compact-landscape:hidden">
-                        <HeroWeatherIllustration condition={activeCity.current.condition} />
-                      </div>
-                    )}
-
-                    <div className="w-full px-1 sm:px-3 text-center md:text-left compact-landscape:text-center">
-                      <div className="flex items-center justify-center md:justify-start compact-landscape:flex-col compact-landscape:justify-center gap-3.5 sm:gap-4 compact-landscape:gap-0.5">
-                        <div
-                          data-testid="hero-temp"
-                          className="font-display text-[44px] sm:text-[52px] xl:text-[54px] compact-landscape:text-[30px] font-semibold tracking-tight text-white tabular-nums leading-none"
-                        >
-                          {formatTemp(activeCity.current.tempC, unit, true)}
-                        </div>
-                        <div className="min-w-0 text-left compact-landscape:text-center">
-                          <div className="text-[15px] sm:text-[17px] compact-landscape:text-[12px] font-medium text-white leading-snug">
-                            {t(`conditions.${activeCity.current.condition}`)}
-                          </div>
-                          <div
-                            data-testid="hero-feels-like"
-                            className="text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80 tabular-nums mt-0.5"
-                          >
-                            {t('app.feelsLike', {
-                              temp: formatTemp(activeCity.current.feelsLikeC, unit, true),
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                      <p className="mt-2.5 sm:mt-3 compact-landscape:mt-1 text-xs sm:text-[13px] compact-landscape:text-[10px] text-slate-300/80">
-                        {summaryText}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </section>
-            )}
-
-            {/* Center Column: Hourly Forecast + Weather Metrics */}
-            {showCenterColumn && (
+            <SortableContext items={visibleOrder} strategy={rectSortingStrategy}>
               <div
-                className={`flex flex-col justify-between gap-5 sm:gap-6 compact-landscape:gap-2 ${
-                  showHourly && showMetrics ? '' : 'compact-landscape:justify-center'
-                }`}
+                className={`relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 grid-flow-row-dense compact-landscape:grid-cols-3 compact-landscape:gap-1 compact-landscape:p-1 tiny-landscape:gap-0.5 tiny-landscape:p-0.5 transition-opacity duration-200 ${
+                  fontBoosted ? 'gap-3 p-3 sm:p-3 lg:p-3' : 'gap-4 p-4 sm:gap-5 sm:p-5 lg:p-6'
+                } ${isLoadingCity ? 'opacity-70' : 'opacity-100'}`}
               >
-                {showHourly && (
-                  <HourlyForecast
-                    key={`hourly-${activeCity.id}`}
-                    hourly={activeCity.hourly}
-                    unit={unit}
-                  />
-                )}
-                {showMetrics && (
-                  <WeatherMetrics
-                    key={`metrics-${activeCity.id}`}
-                    current={activeCity.current}
-                    unit={unit}
-                  />
-                )}
-              </div>
-            )}
-
-            {/* Right Column: on tablet md sits side-by-side 2-col; on desktop lg stacks vertically */}
-            {showRightColumn && (
-              <div
-                className={`grid grid-cols-1 ${rightColumnClass} lg:grid-cols-1 compact-landscape:grid-cols-1 gap-5 compact-landscape:gap-2 lg:justify-between ${
-                  showOutlook && showRadar ? '' : 'content-start compact-landscape:content-center'
-                }`}
-              >
-                {showOutlook && (
-                  <SevenDayOutlook
-                    key={`daily-${activeCity.id}`}
-                    daily={activeCity.daily}
-                    unit={unit}
+                {visibleOrder.map((section) => (
+                  <SortableSection
+                    key={section}
+                    id={section}
+                    size={layout.sizes[section]}
+                    editing={layoutEditing}
                     dense={fontBoosted}
-                  />
-                )}
-                {showRadar && <LiveRadarMap city={activeCity} />}
-              </div>
-            )}
+                    onCycleSize={cycleSectionSize}
+                  >
+                    {renderSection(section)}
+                  </SortableSection>
+                ))}
 
-            {visibleColumns === 0 && (
-              <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-6 text-center">
-                <p className="text-sm text-slate-300">{t('app.allHidden')}</p>
-                <button
-                  type="button"
-                  onClick={showAllSections}
-                  className="mt-3 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-white"
-                >
-                  {t('header.showAll')}
-                </button>
+                {visibleOrder.length === 0 && (
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-6 text-center md:col-span-2 lg:col-span-3 compact-landscape:col-span-3">
+                    <p className="text-sm text-slate-300">{t('app.allHidden')}</p>
+                    <button
+                      type="button"
+                      onClick={showAllSections}
+                      className="mt-3 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-white"
+                    >
+                      {t('header.showAll')}
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </SortableContext>
+          </DndContext>
         </main>
+        {layoutEditing && (
+          <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-white/15 bg-[#161F34]/95 px-4 py-2 shadow-2xl backdrop-blur-xl">
+            <span className="hidden sm:inline text-[11px] text-slate-300 whitespace-nowrap">
+              {t('header.layoutHint')}
+            </span>
+            <button
+              type="button"
+              data-testid="layout-done"
+              onClick={() => setLayoutEditing(false)}
+              className="rounded-lg bg-sky-400/80 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-sky-300 whitespace-nowrap"
+            >
+              {t('header.doneEditing')}
+            </button>
+          </div>
+        )}
         {locateError && (
           <div
             role="status"
