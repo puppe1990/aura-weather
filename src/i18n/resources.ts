@@ -2,13 +2,17 @@ export const resources = {
   en: {
     translation: {
       header: {
-        searchPlaceholder: 'Search city...',
-        searchAria: 'Search city',
+        searchPlaceholder: 'Search city or neighborhood...',
+        searchAria: 'Search city or neighborhood',
         clearSearch: 'Clear city search',
         matchingLocations: 'Matching Locations',
         featuredCities: 'Featured Cities',
         searching: 'Searching…',
         noMatches: 'No cities matched “{{query}}”.',
+        neighborhood: 'neighborhood',
+        useMyLocation: 'Use my location',
+        myLocation: 'My location',
+        locationError: 'Could not get your location. Check the permission and try again.',
         alertsAria: 'Weather alerts',
         alertsCount: '{{n}} active weather alerts',
         advisories: 'Weather Advisories',
@@ -153,13 +157,18 @@ export const resources = {
   'pt-BR': {
     translation: {
       header: {
-        searchPlaceholder: 'Buscar cidade...',
-        searchAria: 'Buscar cidade',
+        searchPlaceholder: 'Buscar cidade ou bairro...',
+        searchAria: 'Buscar cidade ou bairro',
         clearSearch: 'Limpar busca de cidade',
         matchingLocations: 'Cidades encontradas',
         featuredCities: 'Cidades em destaque',
         searching: 'Buscando…',
         noMatches: 'Nenhuma cidade encontrada para “{{query}}”.',
+        neighborhood: 'bairro',
+        useMyLocation: 'Usar minha localização',
+        myLocation: 'Minha localização',
+        locationError:
+          'Não foi possível obter sua localização. Verifique a permissão e tente novamente.',
         alertsAria: 'Alertas meteorológicos',
         alertsCount: '{{n}} alertas meteorológicos ativos',
         advisories: 'Avisos meteorológicos',
