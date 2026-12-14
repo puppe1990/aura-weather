@@ -1,5 +1,11 @@
 import { PRESET_CITIES } from '../data/cities'
 import type { CitySearchResult, CityWeather } from '../types/weather'
+import { normalizePlaceName, searchSaoPauloNeighborhoods } from '../utils/neighborhoodSearch'
+import {
+  parseReverseGeocode,
+  type BigDataCloudResponse,
+  type ReverseGeocodeResult,
+} from '../utils/reverseGeocode'
 import {
   normalizeOpenMeteoResponse,
   searchLocalCities,
@@ -8,11 +14,32 @@ import {
 
 const REQUEST_TIMEOUT_MS = 4500
 
+function rankSearchResult(result: CitySearchResult): number {
+  let score = 0
+  if (result.countryCode === 'BR') {
+    score += 2
+  }
+  if (normalizePlaceName(result.admin1 ?? '').includes('sao paulo')) {
+    score += 2
+  }
+  return score
+}
+
+function dedupeKey(result: CitySearchResult): string {
+  return result.kind === 'bairro'
+    ? `bairro|${normalizePlaceName(result.name)}|${normalizePlaceName(result.admin1 ?? '')}`
+    : `${normalizePlaceName(result.name)}|${result.countryCode}`
+}
+
+export function searchLocalPlaces(query: string): CitySearchResult[] {
+  return [...searchLocalCities(query, PRESET_CITIES), ...searchSaoPauloNeighborhoods(query)]
+}
+
 export async function searchCities(query: string): Promise<CitySearchResult[]> {
-  const localMatches = searchLocalCities(query, PRESET_CITIES)
+  const directMatches = searchLocalPlaces(query)
   const trimmed = query.trim()
   if (trimmed.length < 2) {
-    return localMatches
+    return directMatches
   }
 
   try {
@@ -20,12 +47,12 @@ export async function searchCities(query: string): Promise<CitySearchResult[]> {
     const timer = setTimeout(() => controller.abort(), 3500)
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
       trimmed,
-    )}&count=6&language=en&format=json`
+    )}&count=6&language=pt&format=json`
     const res = await fetch(url, { signal: controller.signal })
     clearTimeout(timer)
 
     if (!res.ok) {
-      return localMatches
+      return directMatches
     }
 
     const data = (await res.json()) as {
@@ -40,7 +67,7 @@ export async function searchCities(query: string): Promise<CitySearchResult[]> {
     }
 
     if (!data.results || data.results.length === 0) {
-      return localMatches
+      return directMatches
     }
 
     const remoteResults: CitySearchResult[] = data.results.map((item) => ({
@@ -52,19 +79,34 @@ export async function searchCities(query: string): Promise<CitySearchResult[]> {
       longitude: item.longitude,
     }))
 
-    // Merge local presets that match first, avoiding duplicates by name+country
-    const seen = new Set(localMatches.map((m) => `${m.name.toLowerCase()}|${m.countryCode}`))
-    const merged = [...localMatches]
-    for (const r of remoteResults) {
-      const key = `${r.name.toLowerCase()}|${r.countryCode}`
+    // Prefer Brazilian and São Paulo results over farther matches.
+    const prioritized = [...remoteResults].sort((a, b) => rankSearchResult(b) - rankSearchResult(a))
+
+    // Neighborhood matches come first; dedupe remote results against them.
+    const bairroNames = new Set(
+      directMatches
+        .filter((match) => match.kind === 'bairro')
+        .map((match) => normalizePlaceName(match.name)),
+    )
+    const seen = new Set(directMatches.map(dedupeKey))
+    const merged = [...directMatches]
+    for (const result of prioritized) {
+      if (
+        result.countryCode === 'BR' &&
+        normalizePlaceName(result.admin1 ?? '').includes('sao paulo') &&
+        bairroNames.has(normalizePlaceName(result.name))
+      ) {
+        continue
+      }
+      const key = dedupeKey(result)
       if (!seen.has(key)) {
         seen.add(key)
-        merged.push(r)
+        merged.push(result)
       }
     }
     return merged.slice(0, 7)
   } catch {
-    return localMatches
+    return directMatches
   }
 }
 
@@ -94,6 +136,16 @@ async function fetchJson<T>(url: string, timeoutMs = REQUEST_TIMEOUT_MS): Promis
   } finally {
     clearTimeout(timer)
   }
+}
+
+export async function reverseGeocodeLocation(
+  latitude: number,
+  longitude: number,
+): Promise<ReverseGeocodeResult | null> {
+  const data = await fetchJson<BigDataCloudResponse>(
+    `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=pt`,
+  )
+  return parseReverseGeocode(data)
 }
 
 async function fetchAirQuality(latitude: number, longitude: number): Promise<number | null> {

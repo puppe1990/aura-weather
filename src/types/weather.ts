@@ -87,4 +87,5 @@ export interface CitySearchResult {
   latitude: number
   longitude: number
   timezoneOffsetMinutes?: number
+  kind?: 'city' | 'bairro'
 }

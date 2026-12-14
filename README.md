@@ -2,7 +2,7 @@
 
 ![Aura Weather — dashboard atmosférico com relógio local, previsão hora a hora, 7 dias, métricas e radar](docs/screenshot.png)
 
-Dashboard atmosférico glassmorphic: relógio local com segundos e fuso da cidade, condição atual, previsão hora a hora, outlook de 7 dias, métricas (umidade, vento, precipitação, qualidade do ar e UV) e radar estilizado com camadas de chuva, vento e temperatura. Busca de cidade, cidades salvas e alternância °C/°F ficam no `localStorage`.
+Dashboard atmosférico glassmorphic: relógio local com segundos e fuso da cidade, condição atual, previsão hora a hora, outlook de 7 dias, métricas (umidade, vento, precipitação, qualidade do ar e UV) e radar estilizado com camadas de chuva, vento e temperatura. Busca de cidade ou bairro de SP (105 bairros/distritos no dataset local, além do geocoding), botão de **minha localização** (Geolocation + reverse geocoding), cidades salvas e alternância °C/°F ficam no `localStorage`.
 
 Host: https://aura-weather.sites.gestaobem.com  
 Repo: [puppe1990/aura-weather](https://github.com/puppe1990/aura-weather)

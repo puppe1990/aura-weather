@@ -1,6 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bell, Check, MapPin, Plus, Search, SlidersHorizontal, User, X } from 'lucide-react'
+import {
+  Bell,
+  Check,
+  Loader2,
+  LocateFixed,
+  MapPin,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  User,
+  X,
+} from 'lucide-react'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from '../types/weather'
 import {
   DASHBOARD_SECTIONS,
@@ -30,6 +41,8 @@ interface HeaderProps {
   onShowAllSections: () => void
   fontScale: FontScale
   onChangeFontScale: (scale: FontScale) => void
+  onUseMyLocation: () => void
+  locating: boolean
 }
 
 const FONT_SCALE_LABEL_KEYS: Record<FontScale, string> = {
@@ -56,6 +69,8 @@ export function Header({
   onShowAllSections,
   fontScale,
   onChangeFontScale,
+  onUseMyLocation,
+  locating,
 }: HeaderProps) {
   const { t, i18n } = useTranslation()
   const language = i18n.language === 'pt-BR' ? 'pt-BR' : 'en'
@@ -146,7 +161,7 @@ export function Header({
               aria-label={t('header.searchAria')}
               className="w-full sm:w-[215px] compact-landscape:w-[120px] h-10 sm:h-9 compact-landscape:h-7 pl-8.5 pr-7 compact-landscape:pl-7 compact-landscape:pr-6 rounded-lg bg-white/[0.06] hover:bg-white/[0.09] focus:bg-white/[0.11] border border-white/12 focus:border-sky-300/40 text-xs compact-landscape:text-[10px] text-slate-100 placeholder:text-slate-400 outline-none transition-colors"
             />
-            {searchQuery && (
+            {searchQuery ? (
               <button
                 type="button"
                 aria-label={t('header.clearSearch')}
@@ -157,6 +172,23 @@ export function Header({
                 className="absolute right-2 text-slate-400 hover:text-slate-200 p-0.5"
               >
                 <X className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-label={t('header.useMyLocation')}
+                onClick={() => {
+                  setSearchOpen(false)
+                  onUseMyLocation()
+                }}
+                disabled={locating}
+                className="absolute right-2 text-slate-400 hover:text-slate-200 p-0.5 disabled:opacity-50"
+              >
+                {locating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <LocateFixed className="w-3.5 h-3.5" />
+                )}
               </button>
             )}
           </div>
@@ -189,8 +221,13 @@ export function Header({
                         }}
                         className="w-full flex items-center justify-between px-3.5 py-2.5 sm:py-2 text-left text-xs text-slate-200 hover:bg-white/10 transition-colors"
                       >
-                        <span className="truncate font-medium">
+                        <span className="truncate font-medium flex items-center gap-1.5">
                           {item.name}, {item.countryCode}
+                          {item.kind === 'bairro' && (
+                            <span className="shrink-0 rounded border border-sky-300/30 px-1 py-0.5 text-[9px] font-medium uppercase tracking-wide text-sky-300/80">
+                              {t('header.neighborhood')}
+                            </span>
+                          )}
                         </span>
                         {item.admin1 && (
                           <span className="text-[11px] text-slate-400 truncate ml-2 max-w-[100px]">

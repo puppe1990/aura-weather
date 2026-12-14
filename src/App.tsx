@@ -10,7 +10,13 @@ import { HeroWeatherIllustration } from './components/WeatherIcons'
 import { WeatherMetrics } from './components/WeatherMetrics'
 import { PRESET_CITIES } from './data/cities'
 import { useScreenWakeLock } from './hooks/useScreenWakeLock'
-import { cityToSearchResult, fetchCityWeather, searchCities } from './services/weatherApi'
+import {
+  cityToSearchResult,
+  fetchCityWeather,
+  reverseGeocodeLocation,
+  searchCities,
+  searchLocalPlaces,
+} from './services/weatherApi'
 import type { CitySearchResult, CityWeather, TemperatureUnit } from './types/weather'
 import {
   parseFontScale,
@@ -103,6 +109,8 @@ export default function App() {
   )
   const [isSearching, setIsSearching] = useState(false)
   const [isLoadingCity, setIsLoadingCity] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [locateError, setLocateError] = useState(false)
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [clockMs, setClockMs] = useState(() => Date.now())
 
@@ -185,6 +193,10 @@ export default function App() {
     let cancelled = false
     const timer = window.setTimeout(async () => {
       setIsSearching(true)
+      // Show local presets/neighborhoods immediately, then merge remote results.
+      if (!cancelled) {
+        setSearchResults(searchLocalPlaces(searchQuery))
+      }
       const results = await searchCities(searchQuery)
       if (!cancelled) {
         setSearchResults(results)
@@ -198,12 +210,56 @@ export default function App() {
     }
   }, [searchQuery])
 
+  useEffect(() => {
+    if (!locateError) {
+      return
+    }
+    const id = window.setTimeout(() => setLocateError(false), 5_000)
+    return () => window.clearTimeout(id)
+  }, [locateError])
+
   const handleSelectCity = async (result: CitySearchResult) => {
     setIsLoadingCity(true)
     setSearchQuery('')
     const weather = await fetchCityWeather(result)
     setSelectedCity(weather)
     setIsLoadingCity(false)
+  }
+
+  const handleUseMyLocation = async () => {
+    if (locating) {
+      return
+    }
+    if (!('geolocation' in navigator)) {
+      setLocateError(true)
+      return
+    }
+
+    setLocating(true)
+    setLocateError(false)
+    try {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: false,
+          timeout: 10_000,
+          maximumAge: 60_000,
+        })
+      })
+      const { latitude, longitude } = position.coords
+      const reverse = await reverseGeocodeLocation(latitude, longitude)
+      await handleSelectCity({
+        id: `geo-${latitude.toFixed(4)}-${longitude.toFixed(4)}`,
+        name: reverse?.name ?? t('header.myLocation'),
+        countryCode: reverse?.countryCode || 'GPS',
+        admin1: reverse?.admin1,
+        latitude,
+        longitude,
+      })
+    } catch {
+      setLocateError(true)
+    } finally {
+      setLocating(false)
+    }
   }
 
   const isCurrentSaved = savedCities.some((c) => c.id === activeCity.id)
@@ -334,6 +390,8 @@ export default function App() {
             onShowAllSections={showAllSections}
             fontScale={fontScale}
             onChangeFontScale={setFontScale}
+            onUseMyLocation={handleUseMyLocation}
+            locating={locating}
           />
 
           {/* Dashboard Responsive Bento Grid: Mobile (1-col) -> Tablet (md 2-col split) -> Desktop (lg/xl 3-col) */}
@@ -452,6 +510,14 @@ export default function App() {
             )}
           </div>
         </main>
+        {locateError && (
+          <div
+            role="status"
+            className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-red-400/30 bg-[#161F34]/95 px-4 py-2 text-xs text-red-200 shadow-xl"
+          >
+            {t('header.locationError')}
+          </div>
+        )}
       </div>
     </MotionConfig>
   )
