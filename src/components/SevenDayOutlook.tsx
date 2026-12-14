@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { DailyOutlook, TemperatureUnit } from '../types/weather';
 import { convertWindSpeed, formatTemp } from '../utils/weatherLogic';
+import { TiltCard } from './TiltCard';
 import { MiniWeatherIcon } from './WeatherIcons';
 
 interface SevenDayOutlookProps {
@@ -10,11 +12,17 @@ interface SevenDayOutlookProps {
 
 export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section
+    <TiltCard
+      as="section"
       aria-labelledby="seven-day-heading"
-      className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5"
+      data-testid="seven-day-card"
+      entranceDelay={0.08}
+      maxTiltDeg={3.5}
+      scaleOnHover={1.01}
+      className="rounded-2xl bg-white/[0.04] hover:border-white/18 border border-white/10 p-4 sm:p-5 transition-colors"
     >
       <h2
         id="seven-day-heading"
@@ -24,17 +32,29 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
       </h2>
 
       <div className="divide-y divide-white/8">
-        {daily.map((day) => {
+        {daily.map((day, idx) => {
           const isOpen = expandedDay === day.dayLabel;
           const wind = convertWindSpeed(day.windKmh, unit);
 
           return (
-            <div key={day.dayLabel} className="py-1">
-              <button
+            <motion.div
+              key={day.dayLabel}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: 0.34,
+                delay: 0.12 + idx * 0.045,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="py-1"
+            >
+              <motion.button
                 type="button"
                 aria-expanded={isOpen}
+                whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+                transition={{ duration: 0.15 }}
                 onClick={() => setExpandedDay((curr) => (curr === day.dayLabel ? null : day.dayLabel))}
-                className="w-full py-2.5 sm:py-2 px-1 rounded-lg hover:bg-white/[0.05] transition-colors grid grid-cols-[78px_24px_62px_1fr] sm:grid-cols-[84px_26px_68px_1fr] items-center gap-1.5 text-left"
+                className="w-full py-2.5 sm:py-2 px-1 rounded-lg hover:bg-white/[0.06] transition-colors grid grid-cols-[78px_24px_62px_1fr] sm:grid-cols-[84px_26px_68px_1fr] items-center gap-1.5 text-left"
               >
                 <span className="text-[12px] sm:text-[12.5px] font-medium text-slate-200 whitespace-nowrap">
                   {day.dayLabel}
@@ -52,24 +72,32 @@ export function SevenDayOutlook({ daily, unit }: SevenDayOutlookProps) {
                 <span className="text-[11.5px] sm:text-[12px] text-slate-300 text-right truncate">
                   {day.conditionText}
                 </span>
-              </button>
+              </motion.button>
 
-              {isOpen && (
-                <div className="mt-1 mb-2 mx-1.5 px-3 py-2 rounded-lg bg-white/[0.05] border border-white/8 grid grid-cols-2 gap-y-1 text-[11px] text-slate-300 tabular-nums">
-                  <span>Rain chance: {day.precipChance}%</span>
-                  <span className="text-right">
-                    Wind: {wind.value} {wind.label}
-                  </span>
-                  <span>Peak UV: {day.uvMax}</span>
-                  <span className="text-right">
-                    Sun: {day.sunrise} – {day.sunset}
-                  </span>
-                </div>
-              )}
-            </div>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="mt-1 mb-2 mx-1.5 px-3 py-2 rounded-lg bg-white/[0.05] border border-white/8 grid grid-cols-2 gap-y-1 text-[11px] text-slate-300 tabular-nums"
+                  >
+                    <span>Rain chance: {day.precipChance}%</span>
+                    <span className="text-right">
+                      Wind: {wind.value} {wind.label}
+                    </span>
+                    <span>Peak UV: {day.uvMax}</span>
+                    <span className="text-right">
+                      Sun: {day.sunrise} – {day.sunset}
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           );
         })}
       </div>
-    </section>
+    </TiltCard>
   );
 }

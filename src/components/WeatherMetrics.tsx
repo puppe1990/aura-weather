@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { CityWeather, TemperatureUnit } from '../types/weather';
 import { convertWindSpeed, getAqiStatus, getUvStatus } from '../utils/weatherLogic';
+import { TiltCard } from './TiltCard';
 
 interface WeatherMetricsProps {
   current: CityWeather['current'];
@@ -8,6 +10,7 @@ interface WeatherMetricsProps {
 }
 
 export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
+  const prefersReducedMotion = useReducedMotion();
   const wind = convertWindSpeed(current.windKmh, unit);
   const aqi = getAqiStatus(current.airQuality);
   const uv = getUvStatus(current.uvIndex);
@@ -20,8 +23,11 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
     aqi.tone === 'good' ? '#34D399' : aqi.tone === 'moderate' ? '#FBBF24' : '#F87171';
 
   return (
-    <section
+    <motion.section
       aria-labelledby="weather-metrics-heading"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="rounded-2xl bg-white/[0.04] border border-white/10 p-4 sm:p-5"
     >
       <h2
@@ -33,7 +39,12 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
 
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 sm:gap-3.5">
         {/* Humidity */}
-        <div className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] border border-white/10 px-3 sm:px-4 py-3 sm:py-4 flex items-center gap-2.5 sm:gap-3.5">
+        <TiltCard
+          data-testid="metric-card-humidity"
+          entranceDelay={0.05}
+          maxTiltDeg={6}
+          className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 px-3 sm:px-4 py-3 sm:py-4 flex items-center gap-2.5 sm:gap-3.5 transition-colors"
+        >
           <div className="relative w-10 h-10 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
             <svg viewBox="0 0 52 52" className="w-10 h-10 sm:w-12 sm:h-12 -rotate-90" aria-hidden="true">
               <circle
@@ -44,7 +55,7 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
                 stroke="rgba(148, 163, 184, 0.2)"
                 strokeWidth="4.5"
               />
-              <circle
+              <motion.circle
                 cx="26"
                 cy="26"
                 r={ringRadius}
@@ -52,7 +63,9 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
                 stroke="#85B6F5"
                 strokeWidth="4.5"
                 strokeLinecap="round"
-                strokeDasharray={`${humidityDash} ${ringCircumference}`}
+                initial={prefersReducedMotion ? false : { strokeDasharray: `0 ${ringCircumference}` }}
+                animate={{ strokeDasharray: `${humidityDash} ${ringCircumference}` }}
+                transition={{ duration: 0.75, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               />
             </svg>
             <svg
@@ -75,10 +88,15 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               {current.humidity}%
             </div>
           </div>
-        </div>
+        </TiltCard>
 
         {/* Wind Speed */}
-        <div className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] border border-white/10 px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-3">
+        <TiltCard
+          data-testid="metric-card-wind"
+          entranceDelay={0.11}
+          maxTiltDeg={6}
+          className="col-span-1 sm:col-span-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-3 transition-colors"
+        >
           <div className="min-w-0">
             <div className="text-[10px] font-medium tracking-[0.08em] sm:tracking-[0.1em] text-slate-400 uppercase">
               WIND SPEED
@@ -115,10 +133,15 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               strokeLinecap="round"
             />
           </svg>
-        </div>
+        </TiltCard>
 
         {/* Precipitation */}
-        <div className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] border border-white/10 p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px] sm:min-h-[118px]">
+        <TiltCard
+          data-testid="metric-card-precipitation"
+          entranceDelay={0.17}
+          maxTiltDeg={7}
+          className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px] sm:min-h-[118px] transition-colors"
+        >
           <div className="flex items-center gap-1" aria-hidden="true">
             <svg viewBox="0 0 14 18" fill="none" className="w-4 h-5">
               <path
@@ -141,10 +164,15 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               {current.precipChance}%
             </div>
           </div>
-        </div>
+        </TiltCard>
 
         {/* Air Quality */}
-        <div className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] border border-white/10 p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px] sm:min-h-[118px]">
+        <TiltCard
+          data-testid="metric-card-aqi"
+          entranceDelay={0.23}
+          maxTiltDeg={7}
+          className="col-span-1 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 flex flex-col justify-between min-h-[96px] sm:min-h-[118px] transition-colors"
+        >
           <div className="relative w-7 h-7 flex items-center justify-center" aria-hidden="true">
             <span
               className="w-6 h-6 rounded-full opacity-30 blur-[3px] absolute"
@@ -166,10 +194,15 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               <span className="text-sm font-normal text-slate-300">· {aqi.label}</span>
             </div>
           </div>
-        </div>
+        </TiltCard>
 
         {/* UV Index */}
-        <div className="col-span-2 sm:col-span-2 rounded-xl bg-white/[0.04] border border-white/10 p-3.5 sm:p-4 flex flex-row-reverse sm:flex-col items-center sm:items-stretch justify-between sm:min-h-[118px]">
+        <TiltCard
+          data-testid="metric-card-uv"
+          entranceDelay={0.29}
+          maxTiltDeg={7}
+          className="col-span-2 sm:col-span-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.065] hover:border-white/20 border border-white/10 p-3.5 sm:p-4 flex flex-row-reverse sm:flex-col items-center sm:items-stretch justify-between sm:min-h-[118px] transition-colors"
+        >
           <svg viewBox="0 0 28 28" fill="none" className="w-6 h-6 shrink-0" aria-hidden="true">
             <circle cx="14" cy="14" r="5.2" stroke="#F6C86E" strokeWidth="1.8" />
             {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
@@ -195,8 +228,8 @@ export function WeatherMetrics({ current, unit }: WeatherMetricsProps) {
               <span className="text-sm font-normal text-slate-300">· {uv.label}</span>
             </div>
           </div>
-        </div>
+        </TiltCard>
       </div>
-    </section>
+    </motion.section>
   );
 }

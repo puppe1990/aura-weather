@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { ClockDial } from './components/ClockDial';
 import { Header } from './components/Header';
 import { HourlyForecast } from './components/HourlyForecast';
@@ -135,6 +136,7 @@ export default function App() {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen w-full relative overflow-x-hidden bg-[#0E1526] text-slate-100 flex items-center justify-center p-2.5 sm:p-5 lg:p-8">
       {/* Outer Atmospheric Sky Backdrop */}
       <div
@@ -246,17 +248,18 @@ export default function App() {
 
           {/* Center Column: Hourly Forecast + Weather Metrics */}
           <div className="flex flex-col justify-between gap-5 sm:gap-6">
-            <HourlyForecast key={activeCity.id} hourly={activeCity.hourly} unit={unit} />
-            <WeatherMetrics current={activeCity.current} unit={unit} />
+            <HourlyForecast key={`hourly-${activeCity.id}`} hourly={activeCity.hourly} unit={unit} />
+            <WeatherMetrics key={`metrics-${activeCity.id}`} current={activeCity.current} unit={unit} />
           </div>
 
           {/* Right Column: on tablet md sits side-by-side 2-col; on desktop lg stacks vertically */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-5 lg:justify-between">
-            <SevenDayOutlook key={activeCity.id} daily={activeCity.daily} unit={unit} />
+            <SevenDayOutlook key={`daily-${activeCity.id}`} daily={activeCity.daily} unit={unit} />
             <LiveRadarMap city={activeCity} />
           </div>
         </div>
       </main>
     </div>
+    </MotionConfig>
   );
 }
