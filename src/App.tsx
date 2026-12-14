@@ -113,6 +113,7 @@ export default function App() {
   const [locateError, setLocateError] = useState(false)
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [clockMs, setClockMs] = useState(() => Date.now())
+  const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight)
 
   const activeCity = useMemo(
     () =>
@@ -128,6 +129,12 @@ export default function App() {
   useEffect(() => {
     const id = window.setInterval(() => setClockMs(Date.now()), 1_000)
     return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    const onResize = () => setViewportHeight(window.innerHeight)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [])
 
   useEffect(() => {
@@ -298,7 +305,8 @@ export default function App() {
         ? 'lg:grid-cols-[minmax(240px,0.9fr)_minmax(0,2fr)] compact-landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]'
         : 'lg:grid-cols-1 compact-landscape:grid-cols-1'
   const rightColumnClass = showOutlook && showRadar ? 'md:grid-cols-2' : 'md:grid-cols-1'
-  const fontBoosted = fontScale > 1
+  // Dense spacing is only needed when the zoomed layout would not fit the viewport.
+  const fontBoosted = fontScale > 1 && viewportHeight / fontScale <= 660
 
   const clock = useMemo(
     () => getCityLocalTime(activeCity.timezoneOffsetMinutes, clockMs, language),
@@ -404,7 +412,9 @@ export default function App() {
             {showLeftColumn && (
               <section
                 aria-label="Current weather overview"
-                className="flex flex-col md:flex-row lg:flex-col compact-landscape:flex-col compact-landscape:justify-center items-center justify-between gap-4 md:gap-6 lg:gap-0 compact-landscape:gap-2 py-1 lg:py-2 compact-landscape:py-0 lg:min-h-[430px] compact-landscape:min-h-0"
+                className={`flex flex-col md:flex-row lg:flex-col compact-landscape:flex-col compact-landscape:justify-center items-center justify-between gap-4 md:gap-6 lg:gap-0 compact-landscape:gap-2 py-1 lg:py-2 compact-landscape:py-0 ${
+                  fontBoosted ? 'lg:min-h-0' : 'lg:min-h-[430px]'
+                } compact-landscape:min-h-0`}
               >
                 {/* Clock Dial */}
                 {showClock && (

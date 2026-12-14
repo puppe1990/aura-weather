@@ -386,8 +386,8 @@ export function normalizeOpenMeteoResponse(
       }
     })
 
-  const daily: DailyOutlook[] = payload.daily.time.slice(1, 7).map((dateStr, idx) => {
-    const absIdx = idx + 1
+  const daily: DailyOutlook[] = payload.daily.time.slice(0, 7).map((dateStr, idx) => {
+    const absIdx = idx
     const [y, m, d] = dateStr.split('-').map(Number)
     const dt = new Date(Date.UTC(y, m - 1, d))
     const dayLabel = formatDayLabel(dt)
